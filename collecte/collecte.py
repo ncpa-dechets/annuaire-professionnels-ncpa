@@ -5,7 +5,9 @@ Collecte de l'annuaire des professionnels de proximité.
 
 Écrit dans data/ (jamais enregistré dans l'historique du dépôt) :
   professionnels.json   fiches publiables
+  osm.json              compléments OpenStreetMap, à part (licence ODbL)
   a_verifier.csv        métiers à confirmer par le service (interne)
+  a_verifier_sources.csv   professionnels d'autres sources non reconnus dans SIRENE (interne)
   rapport.json et rapport.md   comptages, sans aucun nom
 """
 import collections
@@ -20,7 +22,8 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-from fiches import creer_fiche, motif_exclusion, v
+import sources
+from fiches import creer_fiche, metiers_sirene, motif_exclusion, noms, v
 from localisation import localiser
 from referentiel import Referentiel
 
@@ -84,23 +87,58 @@ class Sirene:
             curseur = suivant
 
 
-def construire(etablissements, ref, communes, retraits=frozenset()):
-    """(fiches, à vérifier, motifs d'exclusion). Un SIRET n'apparaît qu'une fois."""
-    fiches, a_verifier, exclus = {}, [], collections.Counter()
+def trier(etablissements, retraits=frozenset()):
+    """(établissements publiables par SIRET, SIRET refusés, motifs d'exclusion)."""
+    gardes, refuses, exclus = {}, set(), collections.Counter()
     for e in etablissements:
-        motif = motif_exclusion(e, retraits)
+        siret, motif = v(e.get("siret")), motif_exclusion(e, retraits)
         if motif:
             exclus[motif] += 1
-            continue
-        fiche, a_confirmer = creer_fiche(e, ref, communes)
-        siret = v(e.get("siret"))
-        a_verifier += [{"siret": siret, "metier": m, "code_commune": v((e.get("adresseEtablissement") or {}).get("codeCommuneEtablissement"))}
-                       for m in a_confirmer]
+            refuses.add(siret)
+        else:
+            gardes[siret] = e
+    return gardes, refuses - set(gardes), exclus
+
+
+def construire(gardes, ref, communes, enrichissements=None):
+    """(fiches, à vérifier). Une certification peut confirmer un métier que le code d'activité ne donne pas."""
+    fiches, a_verifier = [], []
+    for siret, e in gardes.items():
+        plus = (enrichissements or {}).get(siret, {})
+        metiers = metiers_sirene(e, ref)
+        for m, source in plus.get("metiers", {}).items():
+            if metiers.get(m, {}).get("confiance") != "sur":
+                metiers[m] = {"confiance": "sur", "source": source}
+        ref.appliquer_validations(siret, metiers)          # la décision du service l'emporte aussi sur ces sources
+        fiche = creer_fiche(e, metiers, ref, communes)
         if fiche:
-            fiches[siret] = fiche
-        elif not a_confirmer:
-            exclus["hors catégories"] += 1
-    return list(fiches.values()), a_verifier, exclus
+            for cle in ("certifications", "contacts"):
+                if plus.get(cle):
+                    fiche[cle] = plus[cle]
+            fiches.append(fiche)
+        code = v((e.get("adresseEtablissement") or {}).get("codeCommuneEtablissement"))
+        a_verifier += [{"siret": siret, "nom": (noms(e) or [""])[0], "commune": communes.get(code, ""), "metier": m,
+                        "deja_dans_annuaire": "oui" if fiche else "non"}
+                       for m, x in metiers.items() if x["confiance"] != "sur"]
+    a_verifier.sort(key=lambda x: (x["deja_dans_annuaire"], x["metier"], x["commune"]))
+    return fiches, a_verifier
+
+
+def controler(fiches, ref, refuses):
+    """Dernier contrôle avant écriture : toute anomalie arrête la collecte, rien n'est publié."""
+    erreurs, vus = [], set()
+    for f in fiches:
+        if f["siret"] in vus or f["siret"] in refuses:
+            erreurs.append("SIRET en double ou refusé")
+        vus.add(f["siret"])
+        if f["ei"] and any(ref.metiers[m]["local_public"] == "non" for m in f["metiers"]) and (f.get("adresse") or f["position"] != "commune"):
+            erreurs.append("adresse d'un entrepreneur individuel exerçant chez le client")
+        if any(k.startswith("_") for k in f):
+            erreurs.append("donnée de travail non retirée")
+        if not f["commune"]:
+            erreurs.append("commune absente")
+    if erreurs:
+        raise SystemExit("Contrôle qualité : " + ", ".join(f"{k} ({n})" for k, n in collections.Counter(erreurs).items()))
 
 
 def placer(fiches, gj):
@@ -127,7 +165,7 @@ def placer(fiches, gj):
                 f["lon"], f["lat"] = (round(x, 4) for x in c["coordinates"])
 
 
-def rapport(fiches, a_verifier, exclus, ref, jour):
+def rapport(fiches, a_verifier, exclus, ref, jour, bilan=None):
     par_cat = {}
     for c, r in ref.categories.items():
         l = [f for f in fiches if any(c in ref.metiers[m]["categories"] for m in f["metiers"])]
@@ -135,18 +173,34 @@ def rapport(fiches, a_verifier, exclus, ref, jour):
                                  "communes": len({f["code_commune"] for f in l})}
     return {"date": jour, "fiches": len(fiches), "entrepreneurs_individuels": sum(f["ei"] for f in fiches),
             "adresse_exacte": sum(f["position"] == "adresse" for f in fiches),
-            "metiers_a_confirmer": len(a_verifier), "exclus": dict(exclus), "categories": par_cat}
+            "metiers_a_confirmer": len(a_verifier), "exclus": dict(exclus), "categories": par_cat,
+            "certifies": sum(bool(f.get("certifications")) for f in fiches),
+            "avec_telephone_ou_site": sum(bool(f.get("contacts")) for f in fiches),
+            "metiers": dict(collections.Counter(m for f in fiches for m in f["metiers"]).most_common()),
+            "sources": bilan or {}}
 
 
 def en_markdown(r):
     lignes = [f"# Rapport de collecte du {r['date']}", "",
               f"- {r['fiches']} fiches, dont {r['entrepreneurs_individuels']} entrepreneurs individuels",
               f"- {r['adresse_exacte']} avec une adresse exacte, les autres à la commune",
+              f"- {r['certifies']} avec une certification ou un label",
+              f"- {r['avec_telephone_ou_site']} avec un téléphone ou un site (hors OpenStreetMap)",
               f"- {r['metiers_a_confirmer']} métiers à confirmer, non publiés"]
     lignes += [f"- exclus, {k} : {n}" for k, n in r["exclus"].items()]
     lignes += ["", "| Catégorie | Fiches | dont entrepreneurs individuels | Communes |", "|---|---|---|---|"]
     lignes += [f"| {c} | {x['fiches']} | {x['entrepreneurs_individuels']} | {x['communes']} |" for c, x in r["categories"].items()]
+    lignes += ["", "| Source | Résultat |", "|---|---|"]
+    lignes += [f"| {s} | {', '.join(f'{k} : {n}' for k, n in x.items())} |" for s, x in r["sources"].items()]
+    lignes += ["", "Métiers : " + ", ".join(f"{m} {n}" for m, n in r["metiers"].items())]
     return "\n".join(lignes) + "\n"
+
+
+def ecrire_csv(nom, lignes, colonnes):
+    with open(DATA / nom, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, colonnes, delimiter=";", extrasaction="ignore")
+        w.writeheader()
+        w.writerows(lignes)
 
 
 def main():
@@ -158,21 +212,25 @@ def main():
     communes = {f["properties"]["code"]: f["properties"]["nom"] for f in gj["features"]}
     api = Sirene(cle)
     bruts = (e for code in sorted(communes) for e in api.etablissements(code))
-    fiches, a_verifier, exclus = construire(bruts, ref, communes, retraits)
+    gardes, refuses, exclus = trier(bruts, retraits)
+    enrichissements, non_reconnus, bilan = sources.enrichir(gardes, refuses, ref, gj)
+    fiches, a_verifier = construire(gardes, ref, communes, enrichissements)
     if len(fiches) < MINIMUM:
         raise SystemExit(f"Seulement {len(fiches)} fiches : collecte jugée incomplète, rien n'est écrit.")
     placer(fiches, gj)
+    controler(fiches, ref, refuses)
+    osm, bilan["OpenStreetMap"] = sources.completer_osm(fiches, gj)
     jour = datetime.date.today().isoformat()
     DATA.mkdir(exist_ok=True)
-    r = rapport(fiches, a_verifier, exclus, ref, jour)
+    r = rapport(fiches, a_verifier, exclus, ref, jour, bilan)
     (DATA / "professionnels.json").write_text(json.dumps({"date": jour, "fiches": fiches}, ensure_ascii=False), encoding="utf-8")
     (DATA / "communes.geojson").write_text(json.dumps(gj, ensure_ascii=False), encoding="utf-8")
     (DATA / "rapport.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
     (DATA / "rapport.md").write_text(en_markdown(r), encoding="utf-8")
-    with open(DATA / "a_verifier.csv", "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, ["siret", "metier", "code_commune"], delimiter=";")
-        w.writeheader()
-        w.writerows(a_verifier)
+    (DATA / "osm.json").write_text(json.dumps({"licence": "ODbL, © les contributeurs d'OpenStreetMap", "date": jour, "fiches": osm},
+                                              ensure_ascii=False), encoding="utf-8")
+    ecrire_csv("a_verifier.csv", a_verifier, ["siret", "nom", "commune", "metier", "deja_dans_annuaire"])
+    ecrire_csv("a_verifier_sources.csv", non_reconnus, ["source", "nom", "commune", "metiers", "motif"])
     log(en_markdown(r))
 
 

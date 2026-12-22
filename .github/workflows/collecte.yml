@@ -21,7 +21,15 @@ jobs:
           INSEE_API_KEY: ${{ secrets.INSEE_API_KEY }}
           RETRAITS: ${{ secrets.RETRAITS }}
         run: python collecte/collecte.py
-      - name: Mesurer les autres sources
-        run: python collecte/mesure_sources.py | tee data/sources.md
       - name: Afficher le rapport (comptages seulement)
-        run: cat data/rapport.md data/sources.md >> "$GITHUB_STEP_SUMMARY"
+        run: cat data/rapport.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Mettre à disposition les fiches et les listes à vérifier
+        uses: actions/upload-artifact@v4      # visible des seuls membres tant que le dépôt est privé
+        with:
+          name: annuaire
+          path: |
+            data/professionnels.json
+            data/osm.json
+            data/a_verifier.csv
+            data/a_verifier_sources.csv
+          retention-days: 7
