@@ -11,6 +11,7 @@ import csv
 import io
 import json
 import re
+import time
 import unicodedata
 
 import requests
@@ -23,7 +24,12 @@ FICHIERS = {
     "ADEME, économie circulaire": "https://www.data.gouv.fr/api/1/datasets/r/0e864a1c-b147-4549-a2dd-0b918e70c53c",
     "Agence Bio": "https://www.data.gouv.fr/api/1/datasets/r/657789db-d349-4554-aef6-eabde4bd1c57",
 }
-OVERPASS = "https://overpass-api.de/api/interpreter"
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
+            "https://overpass.private.coffee/api/interpreter"]      # serveurs publics, essayés tour à tour
+# Colonnes décrivant des activités, jamais des personnes : leurs valeurs sont comptées dans le rapport
+VOCABULAIRE = {"domaine", "meta domaine", "nom qualification", "particulier", "type dacteur", "type de services",
+               "propositions de services", "qualites et labels", "public accueilli", "reparer", "acheter", "louer",
+               "lieu prestation", "paternite", "activites"}
 AGENT = {"User-Agent": "annuaire-professionnels (mesure de couverture)"}
 
 
@@ -50,6 +56,9 @@ class Territoire:
 
     def filtre(self, champs):
         """Fonction « cette ligne est-elle sur le territoire ? », ou None si les colonnes manquent."""
+        siege = colonne(champs, "code postal siege social")
+        if siege and not colonne(champs, "commune", "ville"):   # Agence Bio : seul le code postal du siège est donné
+            return lambda r: str(r.get(siege) or "").strip().zfill(5) in self.cps, [siege]
         insee = colonne(champs, "code insee", "code commune", "insee")
         if insee:
             return lambda r: str(r.get(insee) or "").strip() in self.codes, [insee]
@@ -67,15 +76,18 @@ def mesurer_lignes(lignes, champs, ter, connus):
     if not dedans:
         return {"erreur": "colonnes de commune non reconnues", "colonnes": list(champs)[:60]}
     c_siret = colonne(champs, "siret")
-    n, sirets = 0, set()
+    n, sirets, vocabulaire = 0, set(), {c: collections.Counter() for c in champs if norm(c) in VOCABULAIRE}
     for r in lignes:
         if dedans(r):
             n += 1
+            for c, compte in vocabulaire.items():
+                compte[str(r.get(c) or "")[:300]] += 1
             s = re.sub(r"\D", "", str(r.get(c_siret) or "")) if c_siret else ""
             if len(s) == 14:
                 sirets.add(s)
     return {"lignes": n, "siret_distincts": len(sirets), "deja_dans_annuaire": len(sirets & connus),
-            "colonnes_utilisees": reconnues + ([c_siret] if c_siret else []), "colonnes": list(champs)[:60]}
+            "colonnes_utilisees": reconnues + ([c_siret] if c_siret else []), "colonnes": list(champs)[:60],
+            "vocabulaire": {c: dict(x.most_common(60)) for c, x in vocabulaire.items()}}
 
 
 def mesurer_fichier(url, ter, connus):
@@ -104,12 +116,26 @@ def mesurer_rge(ter, connus):
     return mesurer_lignes(uniques, champs, ter, connus)
 
 
+def interroger_osm(q, essais=2):
+    """Les serveurs publics d'OpenStreetMap sont souvent saturés : plusieurs serveurs, plusieurs essais."""
+    erreur = None
+    for k in range(essais):
+        for url in OVERPASS:
+            try:
+                r = requests.post(url, data={"data": q}, headers=AGENT, timeout=180)
+                r.raise_for_status()
+                return r
+            except requests.RequestException as e:
+                erreur = e
+        time.sleep(30 * (k + 1))
+    raise erreur
+
+
 def mesurer_osm(ter):
     o, s, e, n = emprise(ter.gj, marge=0)
     zone = f"({s},{o},{n},{e})"
     q = f'[out:json][timeout:120];(nwr["shop"]{zone};nwr["craft"]{zone};nwr["amenity"~"^(fuel|driving_school|car_rental|car_wash|pharmacy)$"]{zone};);out center tags;'
-    r = requests.post(OVERPASS, data={"data": q}, headers=AGENT, timeout=180)
-    r.raise_for_status()
+    r = interroger_osm(q)
     c = collections.Counter()
     for x in r.json()["elements"]:
         p = x.get("center") or x
@@ -117,6 +143,9 @@ def mesurer_osm(ter):
             continue
         t = x.get("tags") or {}
         c["lignes"] += 1
+        for cle in ("shop", "craft", "amenity"):
+            if t.get(cle):
+                c[f"{cle}={t[cle]}"] += 1
         c["telephone"] += bool(t.get("phone") or t.get("contact:phone"))
         c["site"] += bool(t.get("website") or t.get("contact:website"))
         c["horaires"] += bool(t.get("opening_hours"))
