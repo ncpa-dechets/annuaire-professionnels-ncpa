@@ -1,0 +1,11 @@
+categorie;libelle;ordre
+habitat;Habitat et travaux;1
+jardin;Jardin et extérieur;2
+reparation;Réparation et entretien;3
+mobilite;Automobile et mobilité;4
+domicile;Services à domicile;5
+energie;Rénovation énergétique;6
+alimentation;Alimentation et circuits courts;7
+quotidien;Services du quotidien;8
+reemploi;Seconde main et réemploi;9
+commerces;Commerces de proximité;10

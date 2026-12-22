@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.venv/
+# Fiches et caches : jamais dans l'historique (droit de retrait)
+data/

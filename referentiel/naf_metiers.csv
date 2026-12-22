@@ -1,0 +1,117 @@
+naf;metier;confiance;remarque
+43.21A;electricien;sur;
+43.22A;plombier;sur;
+43.22A;chauffagiste;a_confirmer;Le code couvre eau et gaz, pas forcément le chauffage
+43.22B;chauffagiste;sur;
+43.22B;pompe_a_chaleur;a_confirmer;Qualification RGE attendue
+43.22B;ventilation;a_confirmer;Qualification RGE attendue
+43.21A;photovoltaique;a_confirmer;Qualification RGE attendue
+43.29A;isolation;sur;
+43.31Z;platrier;sur;
+43.32A;menuisier;sur;
+43.32B;serrurier;sur;
+43.33Z;carreleur;sur;
+43.34Z;peintre;sur;
+43.39Z;macon;a_confirmer;Autres travaux de finition : métier imprécis
+43.91A;charpentier;sur;
+43.91B;couvreur;sur;
+43.99A;etancheite;sur;
+43.99C;macon;sur;
+41.20A;constructeur;sur;
+43.12A;terrassier;sur;
+81.30Z;paysagiste;sur;
+81.30Z;elagueur;a_confirmer;Pas de code propre à l'élagage
+95.11Z;reparation_informatique;sur;
+95.12Z;reparation_telephone;sur;
+95.22Z;reparation_electromenager;sur;
+95.21Z;reparation_electromenager;a_confirmer;Électronique grand public
+95.23Z;cordonnier;sur;
+95.24Z;reparation_meubles;sur;
+95.25Z;reparation_montres;sur;
+95.29Z;couturier;a_confirmer;Autres réparations : couture, vélo ou autre
+95.29Z;velo;a_confirmer;Autres réparations : couture, vélo ou autre
+45.20A;garagiste;sur;
+45.20B;garagiste;sur;
+45.20A;carrossier;a_confirmer;Pas de code propre à la carrosserie
+45.11Z;vente_auto;sur;
+45.40Z;moto;sur;
+47.64Z;velo;a_confirmer;Magasins de sport : vélo possible
+71.20A;controle_technique;sur;
+85.53Z;auto_ecole;sur;
+49.32Z;taxi;sur;
+47.30Z;station_service;sur;
+77.11A;location_vehicules;sur;
+81.21Z;menage;sur;
+88.10A;aide_domicile;sur;
+81.10Z;conciergerie;a_confirmer;Surtout des syndicats de copropriété
+96.09Z;conciergerie;a_confirmer;Autres services personnels : très large
+96.09Z;toiletteur;a_confirmer;Autres services personnels : très large
+49.42Z;demenageur;sur;
+01.13Z;producteur;a_confirmer;Vente directe à vérifier
+01.24Z;producteur;a_confirmer;Vente directe à vérifier
+01.41Z;producteur;a_confirmer;Vente directe à vérifier
+01.45Z;producteur;a_confirmer;Vente directe à vérifier
+01.47Z;producteur;a_confirmer;Vente directe à vérifier
+01.49Z;producteur;a_confirmer;Vente directe à vérifier
+10.71C;boulanger;sur;
+10.71D;boulanger;sur;
+47.24Z;boulanger;sur;
+10.13B;boucher;sur;
+47.22Z;boucher;sur;
+47.23Z;poissonnier;sur;
+47.21Z;primeur;sur;
+47.25Z;caviste;sur;
+47.29Z;epicerie_fine;sur;
+11.01Z;artisan_boissons;sur;
+11.03Z;artisan_boissons;sur;
+11.05Z;artisan_boissons;sur;
+10.82Z;chocolatier;sur;
+56.21Z;traiteur;sur;
+47.81Z;marche_alimentaire;sur;
+47.11A;supermarche;sur;
+47.11B;supermarche;sur;
+47.11C;supermarche;sur;
+47.11D;supermarche;sur;
+47.11F;supermarche;sur;
+96.02A;coiffeur;sur;
+96.02B;estheticienne;sur;
+96.01B;pressing;sur;
+74.20Z;photographe;sur;
+47.79Z;occasion;sur;
+47.79Z;ressourcerie;a_confirmer;Statut de ressourcerie à vérifier
+77.21Z;location_materiel;sur;
+77.29Z;location_materiel;sur;
+47.71Z;habillement;sur;
+47.72A;habillement;sur;
+47.76Z;fleuriste;sur;
+47.73Z;pharmacie;sur;
+47.61Z;librairie;sur;
+47.62Z;librairie;sur;
+47.52A;bricolage;sur;
+47.52B;bricolage;sur;
+47.54Z;maison;sur;
+47.59A;maison;sur;
+47.59B;maison;sur;
+47.78A;opticien;sur;
+47.77Z;bijoutier;sur;
+47.75Z;parfumerie;sur;
+47.64Z;sport_loisirs;sur;
+47.65Z;sport_loisirs;sur;
+47.41Z;multimedia;sur;
+47.42Z;multimedia;sur;
+47.26Z;tabac;sur;
+10.13H;boucher;sur;Code NAF 2025
+10.71H;boulanger;sur;Code NAF 2025
+10.71J;boulanger;sur;Code NAF 2025
+43.22H;chauffagiste;sur;Code NAF 2025
+43.22H;pompe_a_chaleur;a_confirmer;Code NAF 2025. Qualification RGE attendue
+43.22H;ventilation;a_confirmer;Code NAF 2025. Qualification RGE attendue
+43.31Y;platrier;sur;Code NAF 2025
+43.32G;menuisier;sur;Code NAF 2025
+43.32H;serrurier;sur;Code NAF 2025
+43.33Y;carreleur;sur;Code NAF 2025
+43.34G;peintre;sur;Code NAF 2025
+43.34H;peintre;sur;Code NAF 2025
+47.11J;supermarche;sur;Code NAF 2025
+47.73Y;pharmacie;sur;Code NAF 2025
+47.81Y;vente_auto;sur;Code NAF 2025
