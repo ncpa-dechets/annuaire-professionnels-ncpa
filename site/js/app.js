@@ -391,10 +391,8 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
     assembler(d);
     moteur = Recherche.creer(D);
     if (new URLSearchParams(location.search).get("integre")) document.body.classList.add("integre");
-    if (D.demo) {
-      document.body.insertAdjacentHTML("afterbegin", '<p class="demo">Démonstration : tous les professionnels affichés sont fictifs.</p>');
-      document.head.insertAdjacentHTML("beforeend", '<meta name="robots" content="noindex">');
-    }
+    const bandeau = D.demo ? "Démonstration : tous les professionnels affichés sont fictifs." : CONFIG.bandeau;
+    if (bandeau) document.body.insertAdjacentHTML("afterbegin", `<p class="bandeau">${esc(bandeau)}</p>`);
     document.querySelectorAll("[data-icone]").forEach(x => { x.innerHTML = icone(x.dataset.icone, 18); });
     $("ou").insertAdjacentHTML("beforeend", D.communes.map(c => `<option value="${c.code}">${esc(c.nom)}</option>`).join(""));
     accueil();

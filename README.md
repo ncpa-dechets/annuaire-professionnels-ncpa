@@ -3,7 +3,7 @@
 Annuaire cartographique destiné aux habitants des 38 communes de Normandie-Cabourg-Pays d'Auge.
 Projet indépendant, prévu pour être intégré au site de la collectivité.
 
-**État : prêt à être mis en ligne**, une fois les réglages complétés. Au quotidien, suivre [MODE_EMPLOI.md](MODE_EMPLOI.md).
+**État : démonstration.** Elle se met en ligne et se retire à la demande : https://ncpa-dechets.github.io/annuaire-professionnels-ncpa/. Au quotidien, suivre [MODE_EMPLOI.md](MODE_EMPLOI.md).
 
 ## Première mise en route
 
@@ -13,8 +13,7 @@ Projet indépendant, prévu pour être intégré au site de la collectivité.
 
 ## Essayer la page
 
-**Démonstration, avec des professionnels fictifs :** https://ncpa-dechets.github.io/annuaire-professionnels-ncpa/
-(tant que *Settings › Pages* publie la branche `main`). Pour la renouveler : `python demo/generer.py --en-ligne`.
+**Avec des professionnels fictifs**, sur son poste : voir « Tester sur son poste ».
 
 **Avec les vraies fiches**, si le dépôt est privé :
 

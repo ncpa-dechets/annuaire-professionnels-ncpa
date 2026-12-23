@@ -201,4 +201,4 @@ body.texte{display:block;height:auto;overflow:auto}
 .texte p,.texte li{margin-bottom:8px}
 .texte ul{padding-left:22px;margin:0}
 
-.demo{flex:none;background:var(--txt);color:#fff;text-align:center;padding:6px 14px;font-size:15px}
+.bandeau{flex:none;background:var(--txt);color:#fff;text-align:center;padding:6px 14px;font-size:15px}

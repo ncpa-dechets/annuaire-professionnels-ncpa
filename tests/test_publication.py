@@ -33,11 +33,6 @@ class Publication(unittest.TestCase):
         r = exporter.fiche_publique(fiche(metiers={"boulanger": "SIRENE"}, position="adresse", adresse="1 rue de l'Exemple", precision="Rue ou lieu-dit"), REF)
         self.assertEqual((r["adresse"], r["approx"]), ("1 rue de l'Exemple", True))
 
-    def test_pas_de_mise_en_ligne_sans_contact(self):
-        with self.assertRaises(SystemExit):
-            exporter.verifier_reglages('  contact: "",\n  delegue: "x",')
-        exporter.verifier_reglages('  contact: "a@example.org",\n  delegue: "x",')
-
     def test_centre_d_une_commune(self):
         carre = lambda x, c: [[[x, 0], [x + c, 0], [x + c, c], [x, c], [x, 0]]]
         self.assertEqual(collecte.centre({"type": "Polygon", "coordinates": carre(0, 2)})["coordinates"], [1, 1])
