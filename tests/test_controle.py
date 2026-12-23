@@ -44,7 +44,7 @@ class Controle(unittest.TestCase):
 
     def test_doublon_et_fin_de_certification(self):
         r, _, _ = constats([fiche(1, nom="Même nom"), fiche(2, nom="MEME NOM"), fiche(3, certifications=[{"type": "RGE", "fin": "2027-01-10"}])])
-        self.assertEqual({x[1] for x in r}, {"Même nom dans la même commune", "Certification valable jusqu'au 2027-01-10"})
+        self.assertEqual({x[1] for x in r}, {"Même nom dans la même commune", "Certification valable jusqu'au 10/01/2027"})
 
     def test_echantillon_sans_les_fiches_deja_signalees(self):
         _, lignes, _ = constats([fiche(n) for n in range(1, 60)], annonces=[annonce(1, "radiation")])

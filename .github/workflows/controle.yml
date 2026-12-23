@@ -1,8 +1,6 @@
 name: Contrôle mensuel des fiches
 on:
   workflow_dispatch:
-  push:
-    branches: [controle]
   schedule:
     - cron: "40 4 2 * *"      # le 2 de chaque mois
 permissions:

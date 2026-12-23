@@ -30,6 +30,7 @@ DATA = RACINE / "data"
 AGENT = {"User-Agent": "Mozilla/5.0 (compatible; annuaire-professionnels, verification des liens)"}
 BODACC = "https://bodacc-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/annonces-commerciales/exports/json"
 DEPARTEMENT, RECUL_BODACC = "14", 730      # jours d'annonces relus
+francais = lambda d: "/".join(reversed(d[:10].split("-")))
 ECHANTILLON = 30                           # fiches tirées au sort chaque mois, à vérifier par téléphone
 ALERTE_FIN = 45                            # jours avant la fin d'une certification
 MOT_DE_PASSE_MIN = 12
@@ -149,7 +150,7 @@ def controler(fiches, osm, ref, jour, annonces, visiter=visiter):
         concorde = False
         if siret[:9] in fermes:
             motif, date = fermes[siret[:9]]
-            ajouter(f, HAUTE, f"{motif}, annonce légale du {date}", "Vérifier si l'activité continue. Sinon, retirer la fiche.", "annonces légales de cessation")
+            ajouter(f, HAUTE, f"{motif}, annonce légale du {francais(date)}", "Vérifier si l'activité continue. Sinon, retirer la fiche.", "annonces légales de cessation")
         etat, texte = visites.get(siret, ("", ""))
         if etat == "absent":
             ajouter(f, HAUTE, "Le site internet n'existe plus", "Chercher le nouveau site. Le corriger à la source (ADEME ou OpenStreetMap).", "sites internet disparus")
@@ -165,7 +166,7 @@ def controler(fiches, osm, ref, jour, annonces, visiter=visiter):
             ajouter(f, MOYENNE, "Même nom dans la même commune", "Vérifier qu'il ne s'agit pas d'un doublon.", "doublons possibles")
         fins = [c["fin"][:10] for c in f.get("certifications") or [] if c.get("fin")]
         if fins and (datetime.date.fromisoformat(max(fins)) - jour).days <= ALERTE_FIN:
-            ajouter(f, INFO, f"Certification valable jusqu'au {max(fins)}", "Rien à faire : elle disparaîtra d'elle-même si elle n'est pas renouvelée.", "certifications bientôt terminées")
+            ajouter(f, INFO, f"Certification valable jusqu'au {francais(max(fins))}", "Rien à faire : elle disparaîtra d'elle-même si elle n'est pas renouvelée.", "certifications bientôt terminées")
         recoupees += bool(concorde or f.get("certifications") or f.get("contacts") or siret in osm)
 
     # Échantillon tiré au sort, différent chaque mois : il mesure la fiabilité des fiches qui ne déclenchent aucune alerte
