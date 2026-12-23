@@ -43,6 +43,19 @@ class Publication(unittest.TestCase):
         self.assertEqual(collecte.centre({"type": "Polygon", "coordinates": carre(0, 2)})["coordinates"], [1, 1])
         self.assertEqual(collecte.centre({"type": "MultiPolygon", "coordinates": [carre(9, 1), carre(0, 4)]})["coordinates"], [2, 2])
 
+    def test_limites_de_communes_partagees(self):
+        """Deux communes voisines suivent exactement la même limite : ni chevauchement, ni vide entre elles."""
+        gj = json.loads((RACINE / "demo" / "communes.geojson").read_text(encoding="utf-8"))
+        vus = {}
+        for f in gj["features"]:
+            g = exporter.contour(f["geometry"])
+            for tour in (t for p in ([g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]) for t in p):
+                for a, b in zip(tour, tour[1:]):
+                    cle = tuple(sorted((tuple(a), tuple(b))))
+                    vus[cle] = vus.get(cle, 0) + 1
+        self.assertLessEqual(max(vus.values()), 2)
+        self.assertGreater(sum(n == 2 for n in vus.values()) / len(vus), .5)      # le reste est le pourtour du territoire
+
     def test_osm_separe_et_limite_aux_fiches_publiees(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)

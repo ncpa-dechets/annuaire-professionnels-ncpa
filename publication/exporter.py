@@ -43,10 +43,10 @@ def fiche_publique(f, ref):
 
 
 def contour(geometrie):
-    """Contour allégé (environ 10 m de précision), suffisant pour dessiner le territoire."""
+    """Contour au mètre près. Tous les points sont gardés : en retirer commune par commune décalerait les limites partagées."""
     def points(x):
         if isinstance(x[0], (int, float)):
-            return [round(x[0], 4), round(x[1], 4)]
+            return [round(x[0], 5), round(x[1], 5)]
         y = [points(z) for z in x]
         return [z for i, z in enumerate(y) if i == 0 or z != y[i - 1]] if isinstance(x[0][0], (int, float)) else y
     return {"type": geometrie["type"], "coordinates": points(geometrie["coordinates"])}

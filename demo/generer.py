@@ -40,6 +40,8 @@ def main():
     for i in range(600):
         m = list(ref.metiers)[i % len(ref.metiers)]
         x, c = ref.metiers[m], alea.choices(communes, poids)[0]
+        if i < len(ref.metiers):              # chaque métier existe au moins à Dives-sur-Mer, citée dans les exemples
+            c = next(x_ for x_ in communes if x_["nom"] == "Dives-sur-Mer")
         lon, lat = c["centre"]["coordinates"]
         ei = alea.random() < .5
         local = x["local_public"] == "oui" or not ei or (x["local_public"] == "enseigne" and alea.random() < .5)
