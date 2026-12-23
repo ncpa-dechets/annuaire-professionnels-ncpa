@@ -69,11 +69,9 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
       const fs = D.fiches.filter(f => f.metiers.some(m => metiers[m].categories.includes(c.id)));
       const ms = D.metiers.filter(m => m.categories.includes(c.id)).map(m => ({ m, n: fs.filter(f => f.metiers.includes(m.id)).length }))
         .filter(x => x.n).sort((a, b) => b.n - a.n);
-      const suite = ms.length - 4;
-      return `<div class="categorie"><h2><a href="${lien({ cat: c.id })}"><span class="pastille">${icone(c.id, 24)}</span>
-        <span><span class="nom">${esc(c.libelle)}</span><span class="nb">${pluriel(fs.length, "professionnel")}</span></span></a></h2>
-        <ul>${ms.slice(0, 4).map(x => `<li><a href="${lien({ cat: c.id, metier: x.m.id })}">${esc(x.m.libelle)}<span>${x.n}</span></a></li>`).join("")}
-        ${suite > 0 ? `<li class="plus"><a href="${lien({ cat: c.id })}">${suite > 1 ? `Et ${suite} autres métiers` : "Et 1 autre métier"}</a></li>` : ""}</ul></div>`;
+      const exemples = ms.slice(0, 3).map((x, i) => i ? x.m.libelle[0].toLowerCase() + x.m.libelle.slice(1) : x.m.libelle).join(", ") + (ms.length > 3 ? "…" : "");
+      return `<li><a class="categorie" href="${lien({ cat: c.id })}"><span class="pastille">${icone(c.id, 34)}</span>
+        <span class="nom">${esc(c.libelle)}</span><span class="nb">${pluriel(fs.length, "professionnel")}</span><span class="exemples">${esc(exemples)}</span></a></li>`;
     }).join("");
     const date = new Date(D.date + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
     $("pied").innerHTML = `<p>${pluriel(D.fiches.length, "professionnel")} dans ${D.communes.length} communes. Informations du ${date}.</p>
@@ -404,7 +402,12 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
     $("resultats").hidden = false;             // la carte a besoin d'une taille pour se préparer
     Carte.creer(D, { ouvrir: s => ouvrir(s, panneau), nom: activites, legende,
       commune: c => aller({ ou: c, rayon: "0", fiche: "", zone: "" }),
-      ensemble: () => { if (!E.ou || E.ou === "moi" || E.ou === "tout") return; aller({ ou: E.q && moteur.lieu(E.q).communes.length ? "tout" : "", vue: "tout", rayon: "", fiche: "", zone: "" }); },
+      ensemble: () => {
+        const ecrite = !!E.q && moteur.lieu(E.q).communes.length > 0;   // commune écrite dans la recherche
+        if (E.ou ? ["moi", "tout"].includes(E.ou) : !ecrite) return false;
+        aller({ ou: ecrite ? "tout" : "", vue: "tout", rayon: "", fiche: "", zone: "" });
+        return true;
+      },
        bouge: () => { if (E.zone && !E.fiche && !surAccueil(E)) resultats(); } });
     brancher();
     $("chargement").hidden = true;
