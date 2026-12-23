@@ -49,11 +49,12 @@ const Carte = (() => {
     nombres = L.layerGroup();
     retour = L.control({ position: "topleft" });
     retour.onAdd = () => {
+      // Si la recherche porte sur une commune, « ensemble » la relance sur tout le territoire, et la carte se recadre avec les nouveaux chiffres.
       const b = L.DomUtil.create("button", "vue-ensemble");
       b.type = "button";
       b.innerHTML = icone("retour", 16) + "Toutes les communes";
       L.DomEvent.disableClickPropagation(b);
-      b.addEventListener("click", () => { carte.fitBounds(emprise, { animate: false }); options.ensemble(); });
+      b.addEventListener("click", () => { if (!options.ensemble()) recadrer([]); });
       return b;
     };
     carte.on("zoomend", vue);

@@ -59,6 +59,14 @@ const adresse = process.argv[2] || "file://" + path.join(__dirname, "..", "essai
     await p.locator(".vue-ensemble").click();
     await p.waitForSelector(".nombre");
     assert.strictEqual(await compte(), total);
+    // le même bouton quitte aussi une commune écrite dans la recherche
+    await p.goto(adresse + "#q=plombier%20%C3%A0%20Dives");
+    await p.reload();
+    await p.waitForSelector("#chargement", { state: "hidden" });
+    if (mobile) await p.locator("#bascule").click();
+    await p.locator(".vue-ensemble").click();
+    await p.waitForSelector(".nombre");
+    assert.ok(await p.locator(".nombre").count() > 1, "retour à tout le territoire");
     // étiquette d'une commune, puis fiche dans la bulle
     await p.goto(adresse + "#cat=habitat&ou=14225&rayon=0");
     await p.reload();

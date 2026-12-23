@@ -404,7 +404,12 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
     $("resultats").hidden = false;             // la carte a besoin d'une taille pour se préparer
     Carte.creer(D, { ouvrir: s => ouvrir(s, panneau), nom: activites, legende,
       commune: c => aller({ ou: c, rayon: "0", fiche: "", zone: "" }),
-      ensemble: () => { if (!E.ou || E.ou === "moi" || E.ou === "tout") return; aller({ ou: E.q && moteur.lieu(E.q).communes.length ? "tout" : "", vue: "tout", rayon: "", fiche: "", zone: "" }); },
+      ensemble: () => {
+        const ecrite = !!E.q && moteur.lieu(E.q).communes.length > 0;   // commune écrite dans la recherche
+        if (E.ou ? ["moi", "tout"].includes(E.ou) : !ecrite) return false;
+        aller({ ou: ecrite ? "tout" : "", vue: "tout", rayon: "", fiche: "", zone: "" });
+        return true;
+      },
        bouge: () => { if (E.zone && !E.fiche && !surAccueil(E)) resultats(); } });
     brancher();
     $("chargement").hidden = true;
