@@ -18,7 +18,7 @@ const adresse = process.argv[2] || "file://" + path.join(__dirname, "..", "essai
     await p.goto(adresse);
     await p.waitForSelector("#chargement", { state: "hidden" });
     assert.strictEqual(await p.locator(".categorie").count(), 10);
-    await p.locator(".categorie h2 a").first().click();
+    await p.locator(".categorie").first().click();
     await p.waitForSelector(".pro");
     console.log(nom, "| Habitat :", await compte());
     await p.locator(".puce").first().click();

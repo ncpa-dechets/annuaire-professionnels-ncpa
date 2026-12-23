@@ -51,18 +51,15 @@ main{flex:1;min-height:0;position:relative}
 #accueil{height:100%;overflow:auto}
 .cadre{max-width:1240px;margin:0 auto;padding:30px 24px 24px}
 #accueil h1{font-size:28px;line-height:1.2}
-.categories{display:grid;grid-template-columns:repeat(auto-fill,minmax(218px,1fr));gap:14px;margin-top:18px}
-.categorie{display:flex;flex-direction:column;background:var(--blanc);border:1px solid var(--bord);border-radius:12px;padding:16px}
-.categorie h2{font-size:19px;line-height:1.2}
-.categorie h2 a{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
-.categorie h2 a:hover .nom{color:var(--rouge);text-decoration:underline}
-.pastille{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--rouge);color:#fff}
-.categorie .nb{display:block;font-size:14px;font-weight:400;color:var(--mut)}
-.categorie ul{list-style:none;margin:12px 0 0;padding:0}
-.categorie li a{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #eeeee7;text-decoration:none;color:var(--txt)}
-.categorie li a:hover{color:var(--rouge);text-decoration:underline}
-.categorie li span{margin-left:auto;color:var(--mut);font-size:14px}
-.categorie li.plus a{color:var(--rouge-f);font-weight:700}
+.categories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:20px 0 0;padding:0;list-style:none}
+.categorie{display:flex;flex-direction:column;align-items:center;height:100%;min-height:clamp(200px,31vh,280px);padding:22px 14px 16px;background:var(--blanc);border:1px solid var(--bord);border-radius:14px;color:inherit;text-align:center;text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.categorie:hover{border-color:var(--rouge);box-shadow:0 4px 16px rgba(0,0,0,.1)}
+.categorie:hover .nom{color:var(--rouge)}
+.categorie:focus-visible{border-radius:14px}
+.pastille{flex:none;display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:var(--rouge);color:#fff}
+.categorie .nom{margin-top:14px;font-size:20px;font-weight:700;line-height:1.2;text-wrap:balance}
+.categorie .nb{margin-top:3px;font-size:15px;color:var(--mut)}
+.categorie .exemples{margin-top:auto;padding-top:10px;font-size:14px;line-height:1.3;color:var(--mut);text-wrap:balance}
 .tout{margin-top:20px;font-weight:700}
 .pied{margin-top:28px;padding-top:16px;border-top:1px solid var(--bord);font-size:14px;color:var(--mut)}
 .pied p{max-width:85ch;margin-bottom:8px}
@@ -169,6 +166,18 @@ body.integre .marque{display:none}
 body.integre .recherche{margin:0 auto}
 
 /* ---- Petits écrans ---- */
+@media (max-width:1080px){.categories{gap:10px} .categorie{min-height:0;padding:18px 8px 14px} .categorie .nom{font-size:18px} .categorie .exemples{display:none}}
+/* Petit écran d'ordinateur : les dix domaines tiennent sans défiler */
+@media (min-width:861px) and (max-height:740px){
+  .cadre{padding-top:16px}
+  #accueil h1{font-size:24px}
+  .categories{gap:12px;margin-top:12px}
+  .categorie{min-height:0;padding:14px 10px 12px}
+  .categorie .pastille{width:54px;height:54px}
+  .categorie .pastille .ico{width:28px;height:28px}
+  .categorie .nom{margin-top:8px;font-size:18px}
+  .categorie .exemples{padding-top:6px;font-size:13.5px}
+}
 @media (max-width:860px){
   .entete{flex-direction:column;align-items:stretch;padding:10px 14px;gap:8px}
   .titre{font-size:20px}
@@ -180,10 +189,12 @@ body.integre .recherche{margin:0 auto}
   .cadre{padding:18px 14px}
   #accueil h1{font-size:23px}
   .categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-  .categorie{padding:0}
-  .categorie h2{font-size:17px;height:100%}
-  .categorie h2 a{flex-direction:column;align-items:flex-start;gap:8px;padding:12px;height:100%}
-  .categorie ul{display:none}
+  .categorie{min-height:0;padding:14px 8px 12px}
+  .categorie .pastille{width:52px;height:52px}
+  .categorie .pastille .ico{width:27px;height:27px}
+  .categorie .nom{margin-top:8px;font-size:17px}
+  .categorie .nb{font-size:14px}
+  .categorie .exemples{display:none}
   body[data-vue=resultats] .marque{display:none}
   #resultats{display:block}
   .volet,.zone-carte{height:100%}
