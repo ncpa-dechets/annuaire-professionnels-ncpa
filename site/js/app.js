@@ -25,9 +25,10 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
   }
   const lien = e => "#" + new URLSearchParams(CLES.filter(k => e[k]).map(k => [k, e[k]])).toString();
   function aller(change, remplacer) {
-    const n = { ...E, ...change }, h = lien(n);
+    // On part de l'adresse, pas de E : juste après un clic sur un lien, E n'est pas encore à jour.
+    const ici = lire(), h = lien({ ...ici, ...change });
     if (remplacer) { history.replaceState(null, "", h); rendre(); }
-    else if (h === lien(E)) rendre();
+    else if (h === lien(ici)) rendre();
     else location.hash = h;
   }
   const surAccueil = e => !["vue", "q", "cat", "metier", "ou", "fiche"].some(k => e[k]);

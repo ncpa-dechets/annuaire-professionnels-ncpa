@@ -30,6 +30,7 @@ const adresse = process.argv[2] || "file://" + path.join(__dirname, "..", "essai
     await p.selectOption("#ou", "14225");
     await p.waitForFunction(() => /Dives-sur-Mer/.test(document.querySelector("#domaine [role=status]").textContent));
     await p.selectOption("#ou", "");
+    await p.waitForFunction(() => /territoire/.test(document.querySelector("#domaine [role=status]").textContent));
     await p.locator(".tete-domaine .principal").click();
     await p.waitForSelector(".pro");
     console.log(nom, "| Habitat :", await compte());
