@@ -1,0 +1,3 @@
+Bibliothèques copiées ici pour ne dépendre d'aucun service extérieur :
+Leaflet 1.9.4 (BSD 2 clauses), Leaflet.markercluster 1.5.3 (MIT), MapLibre GL JS 4.7.1 (BSD 3 clauses),
+MapLibre GL Leaflet 0.1.3 (ISC). Pictogrammes de js/icones.js : Lucide 0.469.0 (ISC).

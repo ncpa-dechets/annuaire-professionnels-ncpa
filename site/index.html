@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les pros près de chez vous | Normandie-Cabourg-Pays d'Auge</title>
+<meta name="description" content="Artisans, commerces et services de proximité dans les 38 communes de Normandie-Cabourg-Pays d'Auge.">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.css">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-vue="accueil">
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<header class="entete">
+  <a class="marque" href="#" data-aller="accueil">
+    <span class="surtitre">Normandie-Cabourg-Pays d'Auge</span>
+    <span class="titre">Les pros près de chez vous</span>
+  </a>
+  <form class="recherche" id="recherche" role="search">
+    <div class="champ champ-quoi">
+      <label for="quoi">De quoi avez-vous besoin ?</label>
+      <input id="quoi" type="text" autocomplete="off" enterkeyhint="search" placeholder="Fuite d'eau, vélo, nom d'un commerce…"
+             role="combobox" aria-expanded="false" aria-controls="propositions" aria-autocomplete="list">
+      <ul id="propositions" role="listbox" aria-label="Propositions" hidden></ul>
+    </div>
+    <div class="champ champ-ou">
+      <label for="ou">Où ?</label>
+      <select id="ou"><option value="">Tout le territoire</option><option value="moi">Autour de moi</option></select>
+    </div>
+    <button type="submit" class="principal"><span data-icone="chercher"></span><span>Rechercher</span></button>
+  </form>
+</header>
+
+<main id="contenu" tabindex="-1">
+  <section id="accueil" aria-labelledby="t-accueil">
+    <div class="cadre">
+      <h1 id="t-accueil">Choisissez un domaine</h1>
+      <div id="categories" class="categories"></div>
+      <p class="tout"><a href="#vue=tout">Voir tous les professionnels sur la carte</a></p>
+      <footer class="pied" id="pied"></footer>
+    </div>
+  </section>
+
+  <section id="resultats" aria-label="Résultats" hidden>
+    <div class="volet" id="volet">
+      <div id="liste-vue">
+        <div class="criteres">
+          <a class="retour" href="#" data-aller="accueil"><span data-icone="retour"></span>Tous les domaines</a>
+          <h1 id="t-resultats" tabindex="-1"></h1>
+          <p id="compris" class="compris"></p>
+          <div id="metiers" class="puces" role="group" aria-label="Choisir un métier"></div>
+          <details class="filtres" id="filtres">
+            <summary><span data-icone="filtre"></span>Filtres <span id="nb-filtres"></span></summary>
+            <div class="filtres-contenu" id="filtres-contenu"></div>
+          </details>
+        </div>
+        <p id="compte" class="compte" role="status"></p>
+        <div id="liste"></div>
+      </div>
+      <article id="fiche" aria-labelledby="t-fiche" hidden></article>
+    </div>
+    <div class="zone-carte">
+      <div id="carte" role="region" aria-label="Carte des professionnels"></div>
+      <p class="legende" id="legende"></p>
+    </div>
+    <button type="button" class="bascule principal" id="bascule"></button>
+  </section>
+
+  <p id="chargement" class="chargement" role="status">Chargement de l'annuaire…</p>
+</main>
+
+<!-- donnees -->
+<script src="js/config.js"></script>
+<script src="js/icones.js"></script>
+<script src="js/recherche.js"></script>
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster.js"></script>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/leaflet-maplibre-gl.js"></script>
+<script src="js/carte.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

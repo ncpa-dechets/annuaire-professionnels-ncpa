@@ -3,3 +3,6 @@ __pycache__/
 .venv/
 # Fiches et caches : jamais dans l'historique (droit de retrait)
 data/
+public/
+essai.html
+node_modules/
