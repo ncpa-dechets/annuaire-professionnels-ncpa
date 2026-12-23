@@ -48,7 +48,7 @@ main{flex:1;min-height:0;position:relative}
 .chargement{padding:48px 24px;text-align:center;color:var(--mut)}
 
 /* ---- Accueil ---- */
-#accueil{height:100%;overflow:auto}
+#accueil,#domaine{height:100%;overflow:auto}
 .cadre{max-width:1240px;margin:0 auto;padding:30px 24px 24px}
 #accueil h1{font-size:28px;line-height:1.2}
 .categories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:20px 0 0;padding:0;list-style:none}
@@ -63,6 +63,25 @@ main{flex:1;min-height:0;position:relative}
 .tout{margin-top:20px;font-weight:700}
 .pied{margin-top:28px;padding-top:16px;border-top:1px solid var(--bord);font-size:14px;color:var(--mut)}
 .pied p{max-width:85ch;margin-bottom:8px}
+
+/* ---- Page d'un domaine ---- */
+.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tete-domaine{display:flex;align-items:center;gap:18px;margin-top:14px}
+.tete-domaine h1{font-size:30px;line-height:1.15}
+.tete-domaine p{color:var(--mut)}
+.tete-domaine>:last-child{margin-left:auto;flex:none}
+#domaine h2{margin-top:26px;font-size:21px}
+.besoins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 0;padding:0;list-style:none}
+.besoins a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:3px 12px;height:100%;padding:14px 16px;background:var(--blanc);border:1px solid var(--bord);border-radius:12px;color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.besoins a:hover{border-color:var(--rouge);box-shadow:0 3px 12px rgba(0,0,0,.1)}
+.besoins a:hover .nom{color:var(--rouge)}
+.besoins a:focus-visible{border-radius:12px}
+.besoins .nom{font-size:18px;font-weight:700;line-height:1.25}
+.besoins .nb{align-self:start;padding:1px 9px;border-radius:12px;background:var(--vert-c);color:var(--vert-f);font-size:14px;font-weight:700}
+.besoins .exemples{grid-column:1/-1;font-size:15px;line-height:1.35;color:var(--mut)}
+.note{margin-top:16px;font-size:14px;color:var(--mut)}
+.fil{display:flex;flex-wrap:wrap;align-items:center}
+.fil .retour+.retour::before{content:"›";margin:0 2px 0 8px;color:var(--mut)}
 
 /* ---- Résultats ---- */
 #resultats{height:100%;display:grid;grid-template-columns:minmax(360px,440px) minmax(0,1fr)}
@@ -195,7 +214,15 @@ body.integre .recherche{margin:0 auto}
   .categorie .nom{margin-top:8px;font-size:17px}
   .categorie .nb{font-size:14px}
   .categorie .exemples{display:none}
-  body[data-vue=resultats] .marque{display:none}
+  .tete-domaine{flex-wrap:wrap;gap:12px;margin-top:8px}
+  .tete-domaine .pastille{width:52px;height:52px}
+  .tete-domaine>div{flex:1;min-width:0}
+  .tete-domaine h1{font-size:23px}
+  .tete-domaine>:last-child{margin-left:0;flex:1 1 100%}
+  #domaine h2{margin-top:18px;font-size:19px}
+  .besoins{grid-template-columns:minmax(0,1fr);gap:8px}
+  .besoins a{padding:11px 14px}
+  body:not([data-vue=accueil]) .marque{display:none}
   #resultats{display:block}
   .volet,.zone-carte{height:100%}
   #resultats[data-panneau=liste] .zone-carte{display:none}

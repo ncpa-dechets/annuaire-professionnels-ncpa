@@ -31,6 +31,8 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
     else location.hash = h;
   }
   const surAccueil = e => !["vue", "q", "cat", "metier", "ou", "fiche"].some(k => e[k]);
+  const surDomaine = e => e.vue === "domaine" && !!e.cat && e.ou !== "moi" && !["q", "metier", "fiche"].some(k => e[k]);
+  const sansCarte = e => surAccueil(e) || surDomaine(e);
 
   /* ---- Calcul des résultats ---- */
   function lieuChoisi(r) {
@@ -70,7 +72,7 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
       const ms = D.metiers.filter(m => m.categories.includes(c.id)).map(m => ({ m, n: fs.filter(f => f.metiers.includes(m.id)).length }))
         .filter(x => x.n).sort((a, b) => b.n - a.n);
       const exemples = ms.slice(0, 3).map((x, i) => i ? x.m.libelle[0].toLowerCase() + x.m.libelle.slice(1) : x.m.libelle).join(", ") + (ms.length > 3 ? "…" : "");
-      return `<li><a class="categorie" href="${lien({ cat: c.id })}"><span class="pastille">${icone(c.id, 34)}</span>
+      return `<li><a class="categorie" href="${lien({ vue: "domaine", cat: c.id })}"><span class="pastille">${icone(c.id, 34)}</span>
         <span class="nom">${esc(c.libelle)}</span><span class="nb">${pluriel(fs.length, "professionnel")}</span><span class="exemples">${esc(exemples)}</span></a></li>`;
     }).join("");
     const date = new Date(D.date + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
@@ -79,6 +81,21 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
       ${window.DONNEES ? "" : `<p><a href="informations.html${esc(location.search)}">Sources et données personnelles</a></p>`}
       ${CONFIG.contact ? `<p><a href="${courriel("Annuaire : ajouter un professionnel", "Nom du professionnel :\nActivité :\nCommune :\nTéléphone ou site :\n\nVous êtes ce professionnel ? (oui / non)")}">Proposer l'ajout d'un professionnel</a></p>` : ""}`;
   }
+
+  /* ---- Page d'un domaine : ses métiers, avant la carte ---- */
+  function domaine() {
+    const c = calculer(), lieu = c.l ? { ou: E.ou } : {};
+    const ms = D.metiers.filter(m => m.categories.includes(E.cat)).map(m => ({ m, n: c.dansLieu.filter(x => x.f.metiers.includes(m.id)).length })).filter(x => x.n).sort((a, b) => b.n - a.n);
+    const n = c.dansLieu.length, ou = c.l ? `à ${c.l.nom} et à moins de ${rayon(c.l)} km` : "sur tout le territoire";
+    $("domaine-contenu").innerHTML = `<div class="tete-domaine"><span class="pastille">${icone(E.cat, 34)}</span>
+      <div><h1 id="t-domaine" tabindex="-1">${esc(categories[E.cat].libelle)}</h1><p role="status">${n ? pluriel(n, "professionnel") : "Aucun professionnel"} ${esc(ou)}</p></div>
+      ${n ? `<a class="principal" href="${lien({ cat: E.cat, ...lieu })}">${icone("carte", 18)}Tout voir sur la carte</a>` : `<a class="bouton" href="${lien({ vue: "domaine", cat: E.cat })}">Chercher sur tout le territoire</a>`}</div>
+      ${n ? `<h2>De quoi avez-vous besoin ?</h2>
+      <ul class="besoins">${ms.map(x => `<li><a href="${lien({ cat: E.cat, metier: x.m.id, ...lieu })}"><span class="nom">${esc(x.m.libelle)}</span><span class="nb">${x.n}<span class="cache"> ${x.n > 1 ? "professionnels" : "professionnel"}</span></span>
+        <span class="exemples">${esc(x.m.exemples[0].toUpperCase() + x.m.exemples.slice(1))}</span></a></li>`).join("")}</ul>
+      <p class="note">Les exemples décrivent le métier en général. Chaque professionnel ne propose pas forcément tout : contactez-le pour vérifier.</p>` : ""}`;
+  }
+
   const courriel = (objet, corps) => esc(`mailto:${CONFIG.contact}?subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(corps)}`);
 
   /* ---- Liste ---- */
@@ -157,6 +174,8 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
     const c = calculer();
     trouves = c.res;
     $("t-resultats").textContent = titre(c);
+    $("vers-domaine").hidden = !E.cat;
+    if (E.cat) { $("vers-domaine").textContent = categories[E.cat].libelle; $("vers-domaine").href = lien({ vue: "domaine", cat: E.cat, ou: c.l && !c.l.moi ? E.ou : "" }); }
     $("compris").textContent = c.r && c.r.metiers.length ? "Métier reconnu : " + c.r.metiers.slice(0, 3).map(m => metiers[m].libelle).join(", ") + (c.r.metiers.length > 3 ? "…" : "") : "";
     puces(c);
     filtres(c);
@@ -242,14 +261,22 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
     const avant = E;
     E = lire();
     const debut = surAccueil(E);
-    document.body.dataset.vue = debut ? "accueil" : "resultats";
+    const dom = surDomaine(E);
+    document.body.dataset.vue = debut ? "accueil" : dom ? "domaine" : "resultats";
     $("accueil").hidden = !debut;
-    $("resultats").hidden = debut;
+    $("domaine").hidden = !dom;
+    $("resultats").hidden = debut || dom;
     if (document.activeElement !== $("quoi")) $("quoi").value = E.q || "";
     $("ou").value = E.ou && E.ou !== "tout" ? E.ou : "";
-    document.title = (E.fiche ? parSiret[E.fiche].nom + " | " : "") + "Les pros près de chez vous | Normandie-Cabourg-Pays d'Auge";
+    document.title = (E.fiche ? parSiret[E.fiche].nom + " | " : dom ? categories[E.cat].libelle + " | " : "") + "Les pros près de chez vous | Normandie-Cabourg-Pays d'Auge";
     if (debut) { cleCarte = null; return; }
-    if (surAccueil(avant)) changerPanneau("liste");
+    if (dom) {
+      cleCarte = null;
+      domaine();
+      if (!surDomaine(avant) || avant.cat !== E.cat) { $("domaine").scrollTop = 0; $("t-domaine").focus({ preventScroll: true }); }
+      return;
+    }
+    if (sansCarte(avant)) changerPanneau("liste");
     if (E.ou === "moi" && !moi) { localiser(); }
     const nouveau = resultats();
     $("fiche").hidden = !E.fiche;
@@ -286,7 +313,7 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
     if (l.pres) ou = "moi"; else if (l.communes.length === 1) ou = l.communes[0]; else if (l.communes.length) ou = "";
     if (l.communes.length && !l.reste) q = "";
     $("quoi").blur();
-    if (!q && !ou) return aller(Object.fromEntries(CLES.map(k => [k, k === "vue" ? "tout" : ""])));
+    if (!q && !ou && !surDomaine(E)) return aller(Object.fromEntries(CLES.map(k => [k, k === "vue" ? "tout" : ""])));
     aller({ vue: "", q, ou, cat: q ? "" : E.cat, metier: q ? "" : E.metier, fiche: "", zone: "", rayon: ou === E.ou ? E.rayon : "" });
     panneau = "liste";
     $("t-resultats").focus({ preventScroll: true });
@@ -408,7 +435,7 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
         aller({ ou: ecrite ? "tout" : "", vue: "tout", rayon: "", fiche: "", zone: "" });
         return true;
       },
-       bouge: () => { if (E.zone && !E.fiche && !surAccueil(E)) resultats(); } });
+       bouge: () => { if (E.zone && !E.fiche && !sansCarte(E)) resultats(); } });
     brancher();
     $("chargement").hidden = true;
     rendre();
