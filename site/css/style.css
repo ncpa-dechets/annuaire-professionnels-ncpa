@@ -192,3 +192,11 @@ body.integre .recherche{margin:0 auto}
   .marque{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Page « Sources et données personnelles » */
+body.texte{display:block;height:auto;overflow:auto}
+.texte .cadre{max-width:820px}
+.texte h1{font-size:28px;line-height:1.2;margin:8px 0}
+.texte h2{font-size:20px;margin:28px 0 6px;color:var(--vert-f)}
+.texte p,.texte li{margin-bottom:8px}
+.texte ul{padding-left:22px;margin:0}

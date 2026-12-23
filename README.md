@@ -3,7 +3,7 @@
 Annuaire cartographique destiné aux habitants des 38 communes de Normandie-Cabourg-Pays d'Auge.
 Projet indépendant, prévu pour être intégré au site de la collectivité.
 
-**État : étape 3, l'interface.** La page s'essaie sur son poste ; elle n'est pas encore en ligne.
+**État : prêt à être mis en ligne**, une fois les réglages complétés. Au quotidien, suivre [MODE_EMPLOI.md](MODE_EMPLOI.md).
 
 ## Première mise en route
 
@@ -58,7 +58,7 @@ Les courriels ne sont ni publiés ni conservés.
 
 Sur la page d'une exécution de la collecte, le fichier *annuaire* (à télécharger, gardé 7 jours) contient `a_verifier.csv` et
 `a_verifier_sources.csv`. Pour confirmer un métier, ajouter une ligne dans `referentiel/validations.csv`.
-Ces listes sont réservées aux membres du dépôt : retirer cet envoi du fichier `collecte.yml` avant de rendre le dépôt public.
+Ces listes sont réservées aux membres du dépôt : elles ne sont plus jointes dès que le dépôt est public.
 
 ## Tester sur son poste
 
