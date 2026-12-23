@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sources et données personnelles | Les pros près de chez vous</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="texte">
+<header class="entete">
+  <a class="marque" href="index.html"><span class="surtitre">Normandie-Cabourg-Pays d'Auge</span><span class="titre">Les pros près de chez vous</span></a>
+</header>
+<main><div class="cadre">
+  <a class="retour" href="index.html">Retour à l'annuaire</a>
+  <h1>Sources et données personnelles</h1>
+
+  <h2>À quoi sert cet annuaire</h2>
+  <p>Il aide les habitants à trouver un artisan, un commerce ou un service dans les 38 communes. Y figurer ne vaut ni recommandation, ni garantie de la collectivité. L'annuaire peut comporter des oublis ou des informations dépassées.</p>
+
+  <h2>D'où viennent les informations</h2>
+  <ul>
+    <li>Répertoire SIRENE de l'Insee : nom, activité déclarée, commune et, dans certains cas, adresse.</li>
+    <li>ADEME : entreprises reconnues garantes de l'environnement (RGE), et « Que faire de mes objets &amp; déchets » pour la réparation et le réemploi.</li>
+    <li>Agence Bio : certification en agriculture biologique.</li>
+    <li>OpenStreetMap : horaires, téléphones et sites internet de certains commerces, © les contributeurs d'OpenStreetMap, licence <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">ODbL</a>.</li>
+  </ul>
+  <p>Chaque fiche indique la source de ses informations.</p>
+
+  <h2>Entrepreneurs individuels</h2>
+  <p>Certaines fiches concernent des personnes physiques. Pour les protéger :</p>
+  <ul>
+    <li>celles qui ont demandé à l'Insee de limiter la diffusion de leurs données ne figurent pas ici ;</li>
+    <li>l'adresse des entrepreneurs individuels qui exercent chez leurs clients n'est pas affichée, seulement la commune ;</li>
+    <li>aucune adresse électronique n'est affichée.</li>
+  </ul>
+
+  <h2>Corriger ou retirer une fiche</h2>
+  <p>Vous êtes un professionnel cité ? Vous pouvez demander à consulter, corriger ou retirer votre fiche, ou vous opposer à son affichage, en écrivant à <span data-reglage="contact"></span>. Pour corriger l'information à sa source, adressez-vous aussi à l'organisme indiqué sur la fiche.</p>
+
+  <h2>Responsable et base légale</h2>
+  <p>Responsable de l'annuaire : <span data-reglage="responsable"></span>. Il s'appuie sur la mission d'intérêt public de la collectivité. Les fiches sont mises à jour régulièrement, et celles des établissements fermés sont supprimées à la mise à jour suivante.</p>
+  <p>Délégué à la protection des données : <span data-reglage="delegue"></span>. Si la réponse ne vous convient pas, vous pouvez saisir la <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener">CNIL</a>.</p>
+
+  <h2>Quand vous consultez l'annuaire</h2>
+  <p>Cette page n'utilise ni cookie, ni mesure d'audience. Votre recherche et votre position, si vous l'autorisez, restent dans votre navigateur. L'hébergeur de la page et les services qui fournissent le fond de carte (OpenFreeMap, IGN) reçoivent votre adresse IP, comme pour tout site consulté.</p>
+</div></main>
+<script src="js/config.js"></script>
+<script>
+document.querySelectorAll("[data-reglage]").forEach(x => {
+  const v = CONFIG[x.dataset.reglage];
+  if (v && /^\S+@\S+$/.test(v)) { const a = document.createElement("a"); a.href = "mailto:" + v; a.textContent = v; x.replaceWith(a); }
+  else x.textContent = v || "[à compléter avant la mise en ligne]";
+});
+</script>
+</body>
+</html>

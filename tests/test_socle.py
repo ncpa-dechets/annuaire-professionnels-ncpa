@@ -3,6 +3,7 @@
 import datetime
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -196,6 +197,22 @@ class Sources(unittest.TestCase):
             collecte.controler([{**f[0], "adresse": "12 Rue de la Mer"}], REF, set())
         with self.assertRaises(SystemExit):
             collecte.controler(f, REF, {"11111111100011"})
+
+
+class Reserve(unittest.TestCase):
+    def test_reprise_de_la_derniere_lecture(self):
+        def panne():
+            raise RuntimeError("panne")
+        jour = datetime.date(2026, 12, 23)
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            with self.assertRaises(RuntimeError):
+                sources.lire_ou_reprendre("X", panne, d, jour)
+            sources.lire_ou_reprendre("X", lambda: [{"a": 1, "email": "x@example.org", "tags": {"contact:email": "y"}}], d, jour)
+            self.assertEqual(sources.lire_ou_reprendre("X", panne, d, jour + datetime.timedelta(3)),
+                             ([{"a": 1, "tags": {}}], "2026-12-23"))
+            with self.assertRaises(RuntimeError):         # trop ancien
+                sources.lire_ou_reprendre("X", panne, d, jour + datetime.timedelta(16))
 
 
 if __name__ == "__main__":

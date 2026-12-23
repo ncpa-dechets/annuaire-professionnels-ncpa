@@ -93,12 +93,22 @@ def fichier_unique(site, annuaire, lieux):
     return page.replace("<!-- donnees -->", donnees)
 
 
+def verifier_reglages(config):
+    """Les personnes citées doivent pouvoir demander une correction ou un retrait : sans contact, pas de mise en ligne."""
+    vides = [c for c in ("contact", "delegue") if not re.search(rf'^\s*{c}: "[^"]+"', config, re.M)]
+    if vides:
+        raise SystemExit("Mise en ligne arrêtée : compléter " + " et ".join(vides) + " dans site/js/config.js.")
+
+
 def main():
     a = argparse.ArgumentParser(description="Prépare la page à publier")
     a.add_argument("--data", type=Path, default=RACINE / "data")
     a.add_argument("--sortie", type=Path, default=RACINE / "public")
     a.add_argument("--fichier-unique", action="store_true")
+    a.add_argument("--en-ligne", action="store_true", help="refuse une page sans contact ni délégué à la protection des données")
     o = a.parse_args()
+    if o.en_ligne:
+        verifier_reglages((RACINE / "site" / "js" / "config.js").read_text(encoding="utf-8"))
     ref = Referentiel()
     annuaire, lieux = preparer(o.data, ref)
     if o.sortie.exists():

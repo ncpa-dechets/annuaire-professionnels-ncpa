@@ -78,6 +78,7 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
     const date = new Date(D.date + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
     $("pied").innerHTML = `<p>${pluriel(D.fiches.length, "professionnel")} dans ${D.communes.length} communes. Informations du ${date}.</p>
       <p>Cet annuaire est établi à partir de données publiques : répertoire SIRENE (Insee), ADEME (certifications RGE et « Que faire de mes objets &amp; déchets »), Agence Bio et <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (licence ODbL). Il ne constitue pas une recommandation de la collectivité et peut comporter des oublis.</p>
+      ${window.DONNEES ? "" : '<p><a href="informations.html">Sources et données personnelles</a></p>'}
       ${CONFIG.contact ? `<p><a href="${courriel("Annuaire : ajouter un professionnel", "Nom du professionnel :\nActivité :\nCommune :\nTéléphone ou site :\n\nVous êtes ce professionnel ? (oui / non)")}">Proposer l'ajout d'un professionnel</a></p>` : ""}`;
   }
   const courriel = (objet, corps) => esc(`mailto:${CONFIG.contact}?subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(corps)}`);

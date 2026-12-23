@@ -36,6 +36,7 @@ S_RGE, S_CIRC, S_BIO, S_OSM = "ADEME, RGE", "ADEME, économie circulaire", "Agen
 ACTEURS_EXCLUS = {"pav_public", "pav_prive", "pav_ponctuel", "decheterie", "collectivite", "plateforme_inertes"}
 FORMES = {"sarl", "sas", "sasu", "eurl", "sa", "sci", "snc", "ei", "eirl", "earl", "gaec", "scea", "ets", "etablissements",
           "entreprise", "monsieur", "madame", "m", "mr", "mme", "et", "de", "la", "le", "les", "l", "d", "du", "des"}
+RESERVE_JOURS = 15           # au-delà, les données d'une source en panne ne sont plus reprises
 DISTANCE_OSM = 100          # mètres
 
 
@@ -100,6 +101,31 @@ def lire_csv(url, garder):
         sep = max(",;\t", key=entete.count)
         champs = next(csv.reader([entete], delimiter=sep))
         return [x for x in csv.DictReader(texte, fieldnames=champs, delimiter=sep) if garder(x)]
+
+
+# --------------------------------------------------------------------------- réserve
+def sans_courriel(x):
+    if isinstance(x, dict):
+        return {k: sans_courriel(y) for k, y in x.items() if "mail" not in k.lower() and "courriel" not in k.lower()}
+    return [sans_courriel(y) for y in x] if isinstance(x, list) else x
+
+
+def lire_ou_reprendre(nom, lire, dossier, jour):
+    """(lignes, date de reprise ou None). Une source en panne est remplacée par sa dernière lecture réussie, si elle est récente."""
+    f = dossier / ("source_" + re.sub(r"\W+", "_", nom) + ".json") if dossier else None
+    try:
+        lignes = sans_courriel(lire())
+    except Exception:
+        if not f or not f.exists():
+            raise
+        garde = json.loads(f.read_text(encoding="utf-8"))
+        if (jour - datetime.date.fromisoformat(garde["date"])).days > RESERVE_JOURS:
+            raise
+        return garde["lignes"], garde["date"]
+    if f:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps({"date": jour.isoformat(), "lignes": lignes}, ensure_ascii=False), encoding="utf-8")
+    return lignes, None
 
 
 # --------------------------------------------------------------------------- interprétation
@@ -216,24 +242,29 @@ def rapprocher(entrees, index):
     return res, [{**n, "metiers": ", ".join(sorted(n["metiers"]))} for n in non_reconnus.values()], dict(bilan)
 
 
-def enrichir(gardes, refuses, ref, gj, jour=None):
+def enrichir(gardes, refuses, ref, gj, jour=None, dossier=None):
     jour = jour or datetime.date.today()
     communes = {f["properties"]["code"]: f["properties"]["nom"] for f in gj["features"]}
     cps = sorted({cp for f in gj["features"] for cp in f["properties"]["codesPostaux"]})
     index = Index(gardes, refuses, communes)
     sur_place = lambda x: index.commune(x.get("commune")) is not None
 
+    # Chaque source : comment la lire, puis comment l'interpréter
     lectures = {
-        S_RGE: lambda: [y for y in (interpreter_rge(x, ref, jour) for x in lire_rge(cps) if sur_place(x)) if y],
-        S_CIRC: lambda: [y for y in (interpreter_circulaire(x, ref) for x in
-                                     lire_csv(CIRCULAIRE, lambda x: x.get("code_commune") in communes)) if y],
+        S_RGE: (lambda: lire_rge(cps), lambda l: [y for y in (interpreter_rge(x, ref, jour) for x in l if sur_place(x)) if y]),
+        S_CIRC: (lambda: lire_csv(CIRCULAIRE, lambda x: x.get("code_commune") in communes),
+                 lambda l: [y for y in (interpreter_circulaire(x, ref) for x in l) if y]),
         # Le fichier Bio ne donne que le code postal du siège : seuls les SIRET reconnus sont gardés
-        S_BIO: lambda: [interpreter_bio(x) for x in lire_csv(BIO, lambda x: x.get("SIRET") in gardes)],
+        S_BIO: (lambda: lire_csv(BIO, lambda x: x.get("SIRET") in gardes),
+                lambda l: [interpreter_bio(x) for x in l if x.get("SIRET") in gardes]),
     }
     total, non_reconnus, bilan = {}, [], {}
-    for nom, lire in lectures.items():
+    for nom, (lire, interpreter) in lectures.items():
         try:
-            res, nr, bilan[nom] = rapprocher(lire(), index)
+            lignes, reprise = lire_ou_reprendre(nom, lire, dossier, jour)
+            res, nr, bilan[nom] = rapprocher(interpreter(lignes), index)
+            if reprise:
+                bilan[nom]["source en panne, données reprises du"] = reprise
         except Exception as e:                    # une source en panne ne bloque pas les autres
             bilan[nom] = {"erreur": f"{type(e).__name__} {str(e)[:120]}"}
             continue
@@ -266,14 +297,14 @@ def _metres(la1, lo1, la2, lo2):
     return (((la1 - la2) * 111200) ** 2 + ((lo1 - lo2) * 72700) ** 2) ** 0.5       # à la latitude du territoire
 
 
-def completer_osm(fiches, gj):
+def completer_osm(fiches, gj, jour=None, dossier=None):
     """{siret: compléments}. Seules les fiches dont l'adresse est publiée sont comparées à OpenStreetMap."""
     o, s, e, n = emprise(gj, marge=0)
     zone = f"({s},{o},{n},{e})"
     q = (f'[out:json][timeout:120];(nwr["shop"]["name"]{zone};nwr["craft"]["name"]{zone};'
          f'nwr["amenity"~"^(fuel|driving_school|car_rental|car_wash|pharmacy)$"]["name"]{zone};);out center tags;')
     try:
-        elements = interroger_osm(q)
+        elements, reprise = lire_ou_reprendre(S_OSM, lambda: interroger_osm(q), dossier, jour or datetime.date.today())
     except Exception as x:
         return {}, {"erreur": str(x)[:300]}
     geoms = [f["geometry"] for f in gj["features"]]
@@ -297,4 +328,6 @@ def completer_osm(fiches, gj):
             bilan[f"avec {k}"] += 1
         if x:
             res[trouves[0]["siret"]] = {**x, "osm": f"{el['type']}/{el['id']}"}
+    if reprise:
+        bilan["source en panne, données reprises du"] = reprise
     return res, dict(bilan)
