@@ -52,23 +52,15 @@ def contour(geometrie):
     return {"type": geometrie["type"], "coordinates": points(geometrie["coordinates"])}
 
 
-def centre(proprietes, fiches):
-    c = proprietes.get("centre")
-    if c:
-        return round(c["coordinates"][1], 5), round(c["coordinates"][0], 5)
-    f = next(x for x in fiches if x["code_commune"] == proprietes["code"] and x["position"] == "commune")
-    return f["lat"], f["lon"]
-
-
 def preparer(data, ref):
     lire = lambda nom: json.loads((data / nom).read_text(encoding="utf-8"))
     pro, osm, gj = lire("professionnels.json"), lire("osm.json"), lire("communes.geojson")
-    fiches = [fiche_publique(f, ref) for f in pro["fiches"] if f.get("lat") is not None]
+    fiches = [fiche_publique(f, ref) for f in pro["fiches"]]
     sirets = {f["siret"] for f in fiches}
     communes = []
     for x in gj["features"]:
         p = x["properties"]
-        lat, lon = centre(p, pro["fiches"])
+        lon, lat = p["centre"]["coordinates"]
         communes.append({"code": p["code"], "nom": p["nom"], "codes_postaux": p.get("codesPostaux", []), "lat": lat, "lon": lon,
                          "contour": contour(x["geometry"])})
     annuaire = {

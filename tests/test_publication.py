@@ -6,6 +6,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RACINE / "publication"), str(RACINE / "collecte")]
+import collecte  # noqa: E402
 import exporter  # noqa: E402
 from referentiel import Referentiel  # noqa: E402
 
@@ -31,6 +32,11 @@ class Publication(unittest.TestCase):
     def test_adresse_d_un_commerce_publiee(self):
         r = exporter.fiche_publique(fiche(metiers={"boulanger": "SIRENE"}, position="adresse", adresse="1 rue de l'Exemple", precision="Rue ou lieu-dit"), REF)
         self.assertEqual((r["adresse"], r["approx"]), ("1 rue de l'Exemple", True))
+
+    def test_centre_d_une_commune(self):
+        carre = lambda x, c: [[[x, 0], [x + c, 0], [x + c, c], [x, c], [x, 0]]]
+        self.assertEqual(collecte.centre({"type": "Polygon", "coordinates": carre(0, 2)})["coordinates"], [1, 1])
+        self.assertEqual(collecte.centre({"type": "MultiPolygon", "coordinates": [carre(9, 1), carre(0, 4)]})["coordinates"], [2, 2])
 
     def test_osm_separe_et_limite_aux_fiches_publiees(self):
         with tempfile.TemporaryDirectory() as d:
