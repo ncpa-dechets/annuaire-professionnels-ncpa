@@ -1,0 +1,43 @@
+name: Contrôle mensuel des fiches
+on:
+  workflow_dispatch:
+  push:
+    branches: [controle]
+  schedule:
+    - cron: "40 4 2 * *"      # le 2 de chaque mois
+permissions:
+  contents: read
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/cache
+          key: collecte-${{ github.run_id }}
+          restore-keys: collecte-
+      - name: Collecter les fiches du jour
+        env:
+          INSEE_API_KEY: ${{ secrets.INSEE_API_KEY }}
+          RETRAITS: ${{ secrets.RETRAITS }}
+        run: python collecte/collecte.py
+      - name: Contrôler (comptages seulement dans le journal)
+        env:
+          CONTROLE_MOT_DE_PASSE: ${{ secrets.CONTROLE_MOT_DE_PASSE }}
+        shell: bash
+        run: python controle/controler.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Mettre à disposition le rapport chiffré
+        uses: actions/upload-artifact@v4
+        with:
+          name: controle-des-fiches
+          path: data/controle.html
+          if-no-files-found: ignore
+          retention-days: 45
