@@ -44,11 +44,18 @@
     </div>
   </section>
 
+  <section id="domaine" aria-labelledby="t-domaine" hidden>
+    <div class="cadre">
+      <a class="retour" href="#" data-aller="accueil"><span data-icone="retour"></span>Tous les domaines</a>
+      <div id="domaine-contenu"></div>
+    </div>
+  </section>
+
   <section id="resultats" aria-label="Résultats" hidden>
     <div class="volet" id="volet">
       <div id="liste-vue">
         <div class="criteres">
-          <a class="retour" href="#" data-aller="accueil"><span data-icone="retour"></span>Tous les domaines</a>
+          <nav class="fil" aria-label="Fil de navigation"><a class="retour" href="#" data-aller="accueil"><span data-icone="retour"></span>Tous les domaines</a><a class="retour" id="vers-domaine" hidden></a></nav>
           <h1 id="t-resultats" tabindex="-1"></h1>
           <p id="compris" class="compris"></p>
           <div id="metiers" class="puces" role="group" aria-label="Choisir un métier"></div>

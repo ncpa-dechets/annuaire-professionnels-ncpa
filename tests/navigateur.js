@@ -19,6 +19,19 @@ const adresse = process.argv[2] || "file://" + path.join(__dirname, "..", "essai
     await p.waitForSelector("#chargement", { state: "hidden" });
     assert.strictEqual(await p.locator(".categorie").count(), 10);
     await p.locator(".categorie").first().click();
+    // page du domaine : ses métiers avant la carte, avec les mêmes nombres que la liste
+    await p.waitForSelector("#domaine .besoins a");
+    assert.ok(await p.locator("#resultats").isHidden(), "la carte attend le choix d'un métier");
+    const annonce = parseInt(await p.locator(".besoins .nb").first().textContent(), 10);
+    await p.locator(".besoins a").first().click();
+    await p.waitForSelector(".pro");
+    assert.strictEqual(parseInt(await compte(), 10), annonce);
+    await p.locator("#vers-domaine").click();
+    await p.selectOption("#ou", "14225");
+    await p.waitForFunction(() => /Dives-sur-Mer/.test(document.querySelector("#domaine [role=status]").textContent));
+    await p.selectOption("#ou", "");
+    await p.waitForFunction(() => /territoire/.test(document.querySelector("#domaine [role=status]").textContent));
+    await p.locator(".tete-domaine .principal").click();
     await p.waitForSelector(".pro");
     console.log(nom, "| Habitat :", await compte());
     await p.locator(".puce").first().click();

@@ -26,7 +26,8 @@ class Referentiel:
         self.metiers = {}
         for r in _lire("metiers.csv", dossier):
             self.metiers[r["metier"]] = {**r, "categories": r["categories"].split("|"),
-                                         "synonymes": [s for s in r["synonymes"].split("|") if s]}
+                                         "synonymes": [s for s in r["synonymes"].split("|") if s],
+                                         "exemples": r["exemples"].strip()}
         self.naf = {}
         for r in _lire("naf_metiers.csv", dossier):
             self.naf.setdefault(r["naf"], []).append((r["metier"], r["confiance"]))

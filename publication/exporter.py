@@ -66,7 +66,7 @@ def preparer(data, ref):
     annuaire = {
         "date": pro["date"],
         "categories": [{"id": c, "libelle": x["libelle"]} for c, x in sorted(ref.categories.items(), key=lambda y: int(y[1]["ordre"]))],
-        "metiers": [{"id": m, "libelle": x["libelle"], "categories": x["categories"], "synonymes": x["synonymes"]}
+        "metiers": [{"id": m, "libelle": x["libelle"], "categories": x["categories"], "synonymes": x["synonymes"], "exemples": x["exemples"]}
                     for m, x in ref.metiers.items()],
         "communes": sorted(communes, key=lambda c: c["nom"]),
         "fiches": fiches,

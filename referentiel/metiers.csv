@@ -1,76 +1,76 @@
-metier;libelle;categories;synonymes;local_public
-electricien;Électricien;habitat;électricité|panne électrique|tableau électrique|prise|dépannage électrique;non
-plombier;Plombier;habitat;plomberie|fuite d'eau|sanitaire|robinet|chauffe-eau|salle de bain;non
-chauffagiste;Chauffagiste;habitat|energie;chauffage|chaudière|radiateur|climatisation;non
-macon;Maçon;habitat;maçonnerie|mur|gros œuvre|dalle|parpaing;non
-couvreur;Couvreur;habitat;couverture|toiture|toit|ardoise|tuile|gouttière;non
-charpentier;Charpentier;habitat;charpente|ossature bois|colombages;non
-menuisier;Menuisier;habitat;menuiserie|fenêtre|porte|volet|parquet|escalier;non
-serrurier;Serrurier, métallier;habitat;serrurerie|serrure|porte claquée|portail|métallerie;non
-peintre;Peintre en bâtiment;habitat;peinture|papier peint|ravalement|vitrerie|vitrier;non
-platrier;Plâtrier, plaquiste;habitat;plâtre|placo|cloison|faux plafond;non
-carreleur;Carreleur, poseur de sols;habitat;carrelage|revêtement de sol|faïence|moquette;non
-constructeur;Constructeur de maisons;habitat;construction de maison|maison neuve|extension;non
-etancheite;Étanchéité;habitat;toit-terrasse|infiltration;non
-isolation;Isolation;energie|habitat;isoler|combles|laine de verre|isolation extérieure;non
-photovoltaique;Installateur photovoltaïque;energie;panneaux solaires|solaire|électricité solaire;non
-pompe_a_chaleur;Pompes à chaleur;energie;PAC|aérothermie|géothermie;non
-ventilation;Ventilation;energie;VMC|aération|humidité;non
-terrassier;Terrassier;jardin|habitat;terrassement|tranchée|pelleteuse|assainissement|allée;non
-paysagiste;Paysagiste, jardinier;jardin;jardin|jardinage|tonte|pelouse|haie|taille|clôture|entretien d'espaces verts;non
-elagueur;Élagueur;jardin;élagage|abattage|arbre|souche;non
-reparation_electromenager;Réparation d'électroménager;reparation;lave-linge|machine à laver|lave-vaisselle|four|réfrigérateur|bonus réparation;enseigne
-reparation_informatique;Dépannage informatique;reparation;ordinateur|PC|imprimante|virus|réparation informatique;enseigne
-reparation_telephone;Réparation de téléphones;reparation;smartphone|écran cassé|téléphonie|portable;enseigne
-couturier;Couture, retouches;reparation;retoucherie|ourlet|fermeture éclair|vêtement;enseigne
-cordonnier;Cordonnier;reparation;cordonnerie|chaussures|talon|semelle|double de clés;enseigne
-reparation_meubles;Restauration de meubles;reparation;tapissier|ébéniste|fauteuil|canapé|meuble;enseigne
-reparation_montres;Réparation de montres et bijoux;reparation;horloger|montre|bijou|pile;enseigne
-garagiste;Garage automobile;mobilite;garage|mécanicien|mécanique|voiture|vidange|pneu|révision;enseigne
-carrossier;Carrossier;mobilite;carrosserie|pare-chocs|tôlerie|peinture auto;enseigne
-vente_auto;Vente de véhicules;mobilite;concessionnaire|voiture d'occasion|achat de voiture;enseigne
-moto;Motos et scooters;mobilite;moto|scooter|deux-roues;enseigne
-velo;Réparation de vélos;mobilite|reparation;vélo|bicyclette|crevaison|vélo électrique|cycles;enseigne
-controle_technique;Contrôle technique;mobilite;contrôle technique|visite technique;oui
-auto_ecole;Auto-école;mobilite;permis|permis de conduire|code de la route|conduite;oui
-taxi;Taxi;mobilite;taxi|transport médical|course;non
-station_service;Station-service;mobilite;essence|carburant|gazole|station;oui
-location_vehicules;Location de véhicules;mobilite;louer une voiture|utilitaire|camionnette;enseigne
-menage;Ménage, nettoyage;domicile;femme de ménage|homme de ménage|nettoyage|vitres|repassage;non
-aide_domicile;Aide à domicile;domicile;auxiliaire de vie|personnes âgées|maintien à domicile;non
-conciergerie;Conciergerie;domicile;gestion de location|remise des clés|résidence secondaire;non
-demenageur;Déménageur;domicile;déménagement|garde-meubles|transport de meubles;non
-producteur;Producteur local, vente à la ferme;alimentation;ferme|légumes|œufs|fromage|miel|cidre|lait|viande|vente directe;non
-boulanger;Boulangerie, pâtisserie;alimentation|commerces;pain|gâteau|viennoiserie|boulanger|pâtissier;oui
-boucher;Boucherie, charcuterie;alimentation|commerces;viande|boucher|charcutier|volaille;oui
-poissonnier;Poissonnerie;alimentation|commerces;poisson|coquillages|fruits de mer|huîtres;oui
-primeur;Fruits et légumes;alimentation|commerces;primeur|fruits|légumes;oui
-caviste;Caviste, boissons;alimentation|commerces;vin|bière|cave|spiritueux;oui
-epicerie_fine;Alimentation spécialisée;alimentation|commerces;épicerie fine|fromager|chocolat|produits régionaux;oui
-artisan_boissons;Cidre, bière et spiritueux artisanaux;alimentation;cidrerie|brasserie artisanale|distillerie|calvados|pommeau;enseigne
-chocolatier;Chocolatier, confiseur;alimentation;chocolat|confiserie|bonbons;enseigne
-traiteur;Traiteur;alimentation;buffet|réception|repas|mariage;enseigne
-marche_alimentaire;Commerçant de marché;alimentation;marché|étal|ambulant;non
-supermarche;Épicerie, supermarché;commerces;alimentation générale|courses|supérette|épicerie|hypermarché;oui
-coiffeur;Coiffeur;quotidien;coiffure|coupe de cheveux|barbier|couleur;enseigne
-estheticienne;Esthétique, soins de beauté;quotidien;institut de beauté|épilation|manucure|ongles|massage;enseigne
-pressing;Pressing, laverie;quotidien;blanchisserie|nettoyage à sec|laverie|linge;oui
-photographe;Photographe;quotidien;photo|photo d'identité|mariage|portrait;enseigne
-toiletteur;Toilettage d'animaux;quotidien;toiletteur|chien|chat;enseigne
-occasion;Dépôt-vente, occasion;reemploi;friperie|brocante|antiquités|seconde main|dépôt-vente|livres d'occasion;enseigne
-ressourcerie;Ressourcerie, recyclerie;reemploi;recyclerie|don d'objets|réemploi;oui
-location_materiel;Location de matériel;reemploi;louer|location d'outils|matériel de loisirs;enseigne
-habillement;Vêtements et chaussures;commerces;mode|boutique|prêt-à-porter|chaussures;oui
-fleuriste;Fleuriste, jardinerie, animalerie;commerces;fleurs|bouquet|plantes|animalerie|jardinerie;oui
-pharmacie;Pharmacie;commerces;médicaments|parapharmacie;oui
-librairie;Librairie, presse, papeterie;commerces;livres|journaux|papeterie|jeux;oui
-bricolage;Bricolage, quincaillerie;commerces;outillage|matériaux|quincaillerie;oui
-maison;Meubles, décoration, électroménager;commerces;meubles|décoration|vaisselle|électroménager neuf;oui
-opticien;Opticien;commerces;lunettes|optique|lentilles;oui
-bijoutier;Bijouterie, horlogerie;commerces;bijoux|montres|bague;oui
-parfumerie;Parfumerie, cosmétiques;commerces;parfum|maquillage;oui
-sport_loisirs;Articles de sport et jouets;commerces;sport|jouets|jeux;oui
-multimedia;Informatique et téléphonie (vente);commerces;ordinateur|téléphone;oui
-tabac;Tabac;commerces;cigarettes|bureau de tabac;oui
-reparation_outillage;Réparation d'outillage de jardin et de bricolage;reparation|jardin;tondeuse|motoculture|tronçonneuse|outil|perceuse;enseigne
-chauffage_bois;Poêles et chauffage au bois;energie;poêle à bois|insert|granulés|pellets|cheminée;non
+metier;libelle;categories;synonymes;local_public;exemples
+electricien;Électricien;habitat;électricité|panne électrique|tableau électrique|prise|dépannage électrique;non;panne de courant, prise à ajouter, tableau électrique
+plombier;Plombier;habitat;plomberie|fuite d'eau|sanitaire|robinet|chauffe-eau|salle de bain;non;fuite d'eau, robinet, chauffe-eau, salle de bain
+chauffagiste;Chauffagiste;habitat|energie;chauffage|chaudière|radiateur|climatisation;non;chaudière en panne, radiateur, climatisation
+macon;Maçon;habitat;maçonnerie|mur|gros œuvre|dalle|parpaing;non;mur, dalle, petite maçonnerie
+couvreur;Couvreur;habitat;couverture|toiture|toit|ardoise|tuile|gouttière;non;fuite de toiture, ardoises ou tuiles, gouttière
+charpentier;Charpentier;habitat;charpente|ossature bois|colombages;non;charpente, ossature bois, colombages
+menuisier;Menuisier;habitat;menuiserie|fenêtre|porte|volet|parquet|escalier;non;fenêtre, porte, volet, parquet, escalier
+serrurier;Serrurier, métallier;habitat;serrurerie|serrure|porte claquée|portail|métallerie;non;porte claquée, serrure, portail
+peintre;Peintre en bâtiment;habitat;peinture|papier peint|ravalement|vitrerie|vitrier;non;peinture intérieure, papier peint, ravalement, vitre
+platrier;Plâtrier, plaquiste;habitat;plâtre|placo|cloison|faux plafond;non;cloison, faux plafond, plaques de plâtre
+carreleur;Carreleur, poseur de sols;habitat;carrelage|revêtement de sol|faïence|moquette;non;carrelage, faïence, revêtement de sol
+constructeur;Constructeur de maisons;habitat;construction de maison|maison neuve|extension;non;maison neuve, extension
+etancheite;Étanchéité;habitat;toit-terrasse|infiltration;non;toit-terrasse, infiltration d'eau
+isolation;Isolation;energie|habitat;isoler|combles|laine de verre|isolation extérieure;non;combles, murs, isolation extérieure
+photovoltaique;Installateur photovoltaïque;energie;panneaux solaires|solaire|électricité solaire;non;panneaux solaires
+pompe_a_chaleur;Pompes à chaleur;energie;PAC|aérothermie|géothermie;non;pompe à chaleur, géothermie
+ventilation;Ventilation;energie;VMC|aération|humidité;non;VMC, humidité, aération
+terrassier;Terrassier;jardin|habitat;terrassement|tranchée|pelleteuse|assainissement|allée;non;tranchée, allée, assainissement
+paysagiste;Paysagiste, jardinier;jardin;jardin|jardinage|tonte|pelouse|haie|taille|clôture|entretien d'espaces verts;non;tonte, taille de haie, clôture
+elagueur;Élagueur;jardin;élagage|abattage|arbre|souche;non;élagage, abattage d'arbre, souche
+reparation_electromenager;Réparation d'électroménager;reparation;lave-linge|machine à laver|lave-vaisselle|four|réfrigérateur|bonus réparation;enseigne;lave-linge, lave-vaisselle, four, réfrigérateur
+reparation_informatique;Dépannage informatique;reparation;ordinateur|PC|imprimante|virus|réparation informatique;enseigne;ordinateur lent, virus, imprimante
+reparation_telephone;Réparation de téléphones;reparation;smartphone|écran cassé|téléphonie|portable;enseigne;écran cassé, batterie
+couturier;Couture, retouches;reparation;retoucherie|ourlet|fermeture éclair|vêtement;enseigne;ourlet, fermeture éclair, retouche
+cordonnier;Cordonnier;reparation;cordonnerie|chaussures|talon|semelle|double de clés;enseigne;semelle, talon, double de clés
+reparation_meubles;Restauration de meubles;reparation;tapissier|ébéniste|fauteuil|canapé|meuble;enseigne;fauteuil, canapé, meuble ancien
+reparation_montres;Réparation de montres et bijoux;reparation;horloger|montre|bijou|pile;enseigne;pile de montre, bijou cassé
+garagiste;Garage automobile;mobilite;garage|mécanicien|mécanique|voiture|vidange|pneu|révision;enseigne;révision, vidange, pneus, panne
+carrossier;Carrossier;mobilite;carrosserie|pare-chocs|tôlerie|peinture auto;enseigne;rayure, choc, peinture
+vente_auto;Vente de véhicules;mobilite;concessionnaire|voiture d'occasion|achat de voiture;enseigne;voiture neuve ou d'occasion
+moto;Motos et scooters;mobilite;moto|scooter|deux-roues;enseigne;achat ou entretien de deux-roues
+velo;Réparation de vélos;mobilite|reparation;vélo|bicyclette|crevaison|vélo électrique|cycles;enseigne;crevaison, freins, vélo électrique
+controle_technique;Contrôle technique;mobilite;contrôle technique|visite technique;oui;visite périodique, contre-visite
+auto_ecole;Auto-école;mobilite;permis|permis de conduire|code de la route|conduite;oui;permis de conduire, code de la route
+taxi;Taxi;mobilite;taxi|transport médical|course;non;course, trajet vers une gare
+station_service;Station-service;mobilite;essence|carburant|gazole|station;oui;essence, gazole
+location_vehicules;Location de véhicules;mobilite;louer une voiture|utilitaire|camionnette;enseigne;voiture, utilitaire
+menage;Ménage, nettoyage;domicile;femme de ménage|homme de ménage|nettoyage|vitres|repassage;non;ménage, vitres, repassage
+aide_domicile;Aide à domicile;domicile;auxiliaire de vie|personnes âgées|maintien à domicile;non;personnes âgées, maintien à domicile
+conciergerie;Conciergerie;domicile;gestion de location|remise des clés|résidence secondaire;non;remise des clés, résidence secondaire
+demenageur;Déménageur;domicile;déménagement|garde-meubles|transport de meubles;non;déménagement, garde-meubles
+producteur;Producteur local, vente à la ferme;alimentation;ferme|légumes|œufs|fromage|miel|cidre|lait|viande|vente directe;non;légumes, œufs, fromage, miel, cidre
+boulanger;Boulangerie, pâtisserie;alimentation|commerces;pain|gâteau|viennoiserie|boulanger|pâtissier;oui;pain, viennoiseries, gâteaux
+boucher;Boucherie, charcuterie;alimentation|commerces;viande|boucher|charcutier|volaille;oui;viande, volaille, charcuterie
+poissonnier;Poissonnerie;alimentation|commerces;poisson|coquillages|fruits de mer|huîtres;oui;poisson, coquillages, huîtres
+primeur;Fruits et légumes;alimentation|commerces;primeur|fruits|légumes;oui;fruits et légumes frais
+caviste;Caviste, boissons;alimentation|commerces;vin|bière|cave|spiritueux;oui;vin, bière, spiritueux
+epicerie_fine;Alimentation spécialisée;alimentation|commerces;épicerie fine|fromager|chocolat|produits régionaux;oui;épicerie fine, fromage, produits régionaux
+artisan_boissons;Cidre, bière et spiritueux artisanaux;alimentation;cidrerie|brasserie artisanale|distillerie|calvados|pommeau;enseigne;cidre, bière, calvados, pommeau
+chocolatier;Chocolatier, confiseur;alimentation;chocolat|confiserie|bonbons;enseigne;chocolats, confiseries
+traiteur;Traiteur;alimentation;buffet|réception|repas|mariage;enseigne;buffet, repas de fête, mariage
+marche_alimentaire;Commerçant de marché;alimentation;marché|étal|ambulant;non;étals de marché
+supermarche;Épicerie, supermarché;commerces;alimentation générale|courses|supérette|épicerie|hypermarché;oui;courses du quotidien, supérette
+coiffeur;Coiffeur;quotidien;coiffure|coupe de cheveux|barbier|couleur;enseigne;coupe, couleur, barbe
+estheticienne;Esthétique, soins de beauté;quotidien;institut de beauté|épilation|manucure|ongles|massage;enseigne;épilation, manucure, soins
+pressing;Pressing, laverie;quotidien;blanchisserie|nettoyage à sec|laverie|linge;oui;nettoyage à sec, lavage du linge
+photographe;Photographe;quotidien;photo|photo d'identité|mariage|portrait;enseigne;photo d'identité, mariage, portrait
+toiletteur;Toilettage d'animaux;quotidien;toiletteur|chien|chat;enseigne;toilettage de chien ou de chat
+occasion;Dépôt-vente, occasion;reemploi;friperie|brocante|antiquités|seconde main|dépôt-vente|livres d'occasion;enseigne;vêtements, meubles, livres d'occasion
+ressourcerie;Ressourcerie, recyclerie;reemploi;recyclerie|don d'objets|réemploi;oui;don d'objets, achat à petit prix
+location_materiel;Location de matériel;reemploi;louer|location d'outils|matériel de loisirs;enseigne;outils, matériel de loisirs
+habillement;Vêtements et chaussures;commerces;mode|boutique|prêt-à-porter|chaussures;oui;vêtements, chaussures
+fleuriste;Fleuriste, jardinerie, animalerie;commerces;fleurs|bouquet|plantes|animalerie|jardinerie;oui;bouquet, plantes, animalerie
+pharmacie;Pharmacie;commerces;médicaments|parapharmacie;oui;médicaments, parapharmacie
+librairie;Librairie, presse, papeterie;commerces;livres|journaux|papeterie|jeux;oui;livres, journaux, papeterie
+bricolage;Bricolage, quincaillerie;commerces;outillage|matériaux|quincaillerie;oui;outillage, matériaux, quincaillerie
+maison;Meubles, décoration, électroménager;commerces;meubles|décoration|vaisselle|électroménager neuf;oui;meubles, décoration, électroménager neuf
+opticien;Opticien;commerces;lunettes|optique|lentilles;oui;lunettes, lentilles
+bijoutier;Bijouterie, horlogerie;commerces;bijoux|montres|bague;oui;bijoux, montres
+parfumerie;Parfumerie, cosmétiques;commerces;parfum|maquillage;oui;parfum, maquillage
+sport_loisirs;Articles de sport et jouets;commerces;sport|jouets|jeux;oui;articles de sport, jouets
+multimedia;Informatique et téléphonie (vente);commerces;ordinateur|téléphone;oui;ordinateur, téléphone
+tabac;Tabac;commerces;cigarettes|bureau de tabac;oui;bureau de tabac
+reparation_outillage;Réparation d'outillage de jardin et de bricolage;reparation|jardin;tondeuse|motoculture|tronçonneuse|outil|perceuse;enseigne;tondeuse, tronçonneuse, perceuse
+chauffage_bois;Poêles et chauffage au bois;energie;poêle à bois|insert|granulés|pellets|cheminée;non;poêle à bois, insert, granulés

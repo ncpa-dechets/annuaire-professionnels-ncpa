@@ -27,7 +27,7 @@ Ce fichier contient toutes les fiches : ne pas le diffuser avant l'ouverture off
 | Fichier | Rôle |
 |---|---|
 | `referentiel/categories.csv` | Les dix catégories |
-| `referentiel/metiers.csv` | Les métiers, leurs catégories, leurs synonymes et la règle d'adresse (`local_public`) |
+| `referentiel/metiers.csv` | Les métiers, leurs catégories, leurs synonymes, des exemples de besoins et la règle d'adresse (`local_public`) |
 | `referentiel/naf_metiers.csv` | Le lien entre code d'activité et métier : `sur` ou `a_confirmer` |
 | `referentiel/sources_metiers.csv` | Le lien entre les certifications ou services de l'ADEME et les métiers |
 | `referentiel/validations.csv` | Vos décisions : `ajouter` ou `retirer` un métier pour un SIRET |
@@ -79,5 +79,6 @@ La dernière ligne crée `essai.html`, avec des fiches fictives.
 
 ## Adresses utiles de la page
 
+- `#vue=domaine&cat=habitat` : page d'un domaine, avec ses métiers.
 - `#cat=habitat`, `#cat=habitat&metier=plombier`, `#metier=plombier&ou=14225` : liens directs vers un domaine, un métier, une commune (code Insee).
 - `?integre=1` : masque le titre, pour l'affichage dans une page du site.

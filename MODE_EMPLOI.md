@@ -11,6 +11,7 @@ Les changements apparaissent à la mise en ligne suivante.
 | Un métier est **faux ou manquant** | Dans `referentiel/validations.csv`, ajouter une ligne `siret;metier;action;date;commentaire`, avec `ajouter` ou `retirer`. Ne pas y écrire d'information personnelle. |
 | Une **adresse** ou un nom est faux | Le professionnel corrige auprès de l'Insee (ou de l'ADEME, d'OpenStreetMap : la source est écrite sur la fiche). |
 | Une recherche ne trouve pas le bon métier | Dans `referentiel/metiers.csv`, ajouter le mot dans la colonne `synonymes`. |
+| Changer les exemples affichés sous un métier | Dans `referentiel/metiers.csv`, modifier la colonne `exemples`. |
 
 ## Contrôle mensuel des fiches
 
