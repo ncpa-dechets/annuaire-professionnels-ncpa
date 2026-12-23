@@ -44,8 +44,23 @@ const adresse = process.argv[2] || "file://" + path.join(__dirname, "..", "essai
     await p.waitForSelector("#carte .epingle, #carte .amas, #carte .secteur");
     await p.waitForTimeout(2500);
     assert.ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "débordement horizontal");
-    // clic sur une étiquette de commune, puis sur une fiche de la bulle
-    await p.goto(adresse + "#cat=habitat&metier=electricien");
+    // vue d'ensemble : communes colorées ; un clic zoome et filtre la liste, le bouton ramène à l'ensemble
+    await p.goto(adresse + "#cat=habitat");
+    await p.reload();
+    await p.waitForSelector("#chargement", { state: "hidden" });
+    const total = await compte();
+    if (mobile) await p.locator("#bascule").click();
+    assert.ok(await p.locator(".nombre").count() > 1, "communes chiffrées");
+    assert.strictEqual(await p.locator("#carte .epingle, #carte .amas, #carte .secteur").count(), 0);
+    await p.locator(".nombre").first().dispatchEvent("click");
+    await p.waitForSelector(".vue-ensemble");
+    assert.match(p.url(), /ou=\d{5}/);
+    assert.notStrictEqual(await compte(), total);
+    await p.locator(".vue-ensemble").click();
+    await p.waitForSelector(".nombre");
+    assert.strictEqual(await compte(), total);
+    // étiquette d'une commune, puis fiche dans la bulle
+    await p.goto(adresse + "#cat=habitat&ou=14225&rayon=0");
     await p.reload();
     await p.waitForSelector("#chargement", { state: "hidden" });
     if (mobile) await p.locator("#bascule").click();

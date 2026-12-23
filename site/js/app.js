@@ -165,16 +165,21 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
     const horsListe = E.fiche && !trouves.some(x => x.f.siret === E.fiche) ? [parSiret[E.fiche]] : [];   // lien direct vers une fiche
     const cle = lien({ ...E, fiche: horsListe.length ? E.fiche : "", zone: "", vue: "" }) + (moi ? moi.lat : "");
     const nouveau = cle !== cleCarte;
-    if (nouveau) { Carte.montrer(trouves.map(x => x.f).concat(horsListe), !E.zone); cleCarte = cle; }
+    if (nouveau) { Carte.montrer(trouves.map(x => x.f).concat(horsListe), !E.zone, c.l); cleCarte = cle; }
     Carte.position(E.ou === "moi" ? moi : null);
     affiches = E.zone ? trouves.filter(x => Carte.contient(x.f)) : trouves;
     nbAffiches = Math.max(CONFIG.parPage, nouveau ? 0 : nbAffiches);
     $("compte").textContent = affiches.length ? pluriel(affiches.length, "professionnel trouvé", "professionnels trouvés") : "Aucun résultat";
     if (affiches.length) dessinerListe(c.l); else aucun(c);
-    const p = trouves.some(x => x.f.position === "adresse"), s = trouves.some(x => x.f.position === "commune");
-    $("legende").innerHTML = (p ? "<span><i></i>Adresse du professionnel</span>" : "") + (s ? '<span><i class="s"></i>Situés à la commune, adresse non affichée</span>' : "");
-    $("legende").hidden = !p && !s;
     return nouveau;
+  }
+
+  function legende(classes) {
+    const p = trouves.some(x => x.f.position === "adresse"), s = trouves.some(x => x.f.position === "commune");
+    $("legende").innerHTML = classes
+      ? (classes.length ? `<strong>Professionnels par commune</strong><span class="echelle">${classes.map(c => `<span><i style="background:${c.teinte}"></i>${c.min === c.max ? c.min : `${c.min} à ${c.max}`}</span>`).join("")}</span><span>Cliquez sur une commune pour voir les adresses.</span>` : "")
+      : (p ? '<span><i class="e"></i>Adresse du professionnel</span>' : "") + (s ? '<span><i class="s"></i>Situés à la commune, adresse non affichée</span>' : "");
+    $("legende").hidden = !$("legende").innerHTML;
   }
 
   /* ---- Fiche ---- */
@@ -353,7 +358,7 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
     $("liste").addEventListener("mouseleave", () => surligner(null));
     $("bascule").addEventListener("click", () => {
       changerPanneau(panneau === "liste" ? "carte" : "liste");
-      if (panneau === "carte") { Carte.recadrer(E.fiche ? [parSiret[E.fiche]] : trouves.map(x => x.f)); if (E.fiche) Carte.activer(E.fiche, true); }
+      if (panneau === "carte") { Carte.recadrer([], E.fiche ? null : calculer().l); if (E.fiche) Carte.activer(E.fiche, true); }
     });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && E.fiche && document.activeElement !== $("quoi")) fermer(); });
     window.addEventListener("hashchange", rendre);
@@ -397,7 +402,10 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
     $("ou").insertAdjacentHTML("beforeend", D.communes.map(c => `<option value="${c.code}">${esc(c.nom)}</option>`).join(""));
     accueil();
     $("resultats").hidden = false;             // la carte a besoin d'une taille pour se préparer
-    Carte.creer(D, { ouvrir: s => ouvrir(s, panneau), nom: activites, bouge: () => { if (E.zone && !E.fiche && !surAccueil(E)) resultats(); } });
+    Carte.creer(D, { ouvrir: s => ouvrir(s, panneau), nom: activites, legende,
+      commune: c => aller({ ou: c, rayon: "0", fiche: "", zone: "" }),
+      ensemble: () => { if (!E.ou || E.ou === "moi" || E.ou === "tout") return; aller({ ou: E.q && moteur.lieu(E.q).communes.length ? "tout" : "", vue: "tout", rayon: "", fiche: "", zone: "" }); },
+       bouge: () => { if (E.zone && !E.fiche && !surAccueil(E)) resultats(); } });
     brancher();
     $("chargement").hidden = true;
     rendre();
