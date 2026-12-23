@@ -13,6 +13,11 @@ Projet indépendant, prévu pour être intégré au site de la collectivité.
 
 ## Essayer la page
 
+**Démonstration, avec des professionnels fictifs :** https://ncpa-dechets.github.io/annuaire-professionnels-ncpa/
+(tant que *Settings › Pages* publie la branche `main`). Pour la renouveler : `python demo/generer.py --en-ligne`.
+
+**Avec les vraies fiches**, si le dépôt est privé :
+
 1. *Actions › Collecte et rapport de couverture*, ouvrir la dernière exécution réussie.
 2. En bas, télécharger *page-d-essai*, ouvrir le fichier zip, puis double-cliquer sur `essai.html`.
 

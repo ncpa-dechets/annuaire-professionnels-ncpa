@@ -46,6 +46,7 @@
 </div></main>
 <script src="js/config.js"></script>
 <script>
+document.querySelectorAll('a[href="index.html"]').forEach(a => { a.href += location.search; });
 document.querySelectorAll("[data-reglage]").forEach(x => {
   const v = CONFIG[x.dataset.reglage];
   if (v && /^\S+@\S+$/.test(v)) { const a = document.createElement("a"); a.href = "mailto:" + v; a.textContent = v; x.replaceWith(a); }

@@ -78,7 +78,7 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
     const date = new Date(D.date + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
     $("pied").innerHTML = `<p>${pluriel(D.fiches.length, "professionnel")} dans ${D.communes.length} communes. Informations du ${date}.</p>
       <p>Cet annuaire est établi à partir de données publiques : répertoire SIRENE (Insee), ADEME (certifications RGE et « Que faire de mes objets &amp; déchets »), Agence Bio et <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (licence ODbL). Il ne constitue pas une recommandation de la collectivité et peut comporter des oublis.</p>
-      ${window.DONNEES ? "" : '<p><a href="informations.html">Sources et données personnelles</a></p>'}
+      ${window.DONNEES ? "" : `<p><a href="informations.html${esc(location.search)}">Sources et données personnelles</a></p>`}
       ${CONFIG.contact ? `<p><a href="${courriel("Annuaire : ajouter un professionnel", "Nom du professionnel :\nActivité :\nCommune :\nTéléphone ou site :\n\nVous êtes ce professionnel ? (oui / non)")}">Proposer l'ajout d'un professionnel</a></p>` : ""}`;
   }
   const courriel = (objet, corps) => esc(`mailto:${CONFIG.contact}?subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(corps)}`);
@@ -186,7 +186,7 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
     if (tel) actions.push(`<a class="principal" href="tel:${esc(tel.replace(/\s/g, ""))}">${icone("telephone", 18)}Appeler</a>`);
     if (web) actions.push(`<a class="bouton" href="${esc(web)}" target="_blank" rel="noopener">${icone("site", 18)}Site internet</a>`);
     if (f.position === "adresse") actions.push(`<a class="bouton" href="https://www.google.com/maps/dir/?api=1&amp;destination=${f.lat},${f.lon}" target="_blank" rel="noopener">${icone("itineraire", 18)}Itinéraire</a>`);
-    if (!tel && !web) actions.push(`<a class="bouton" href="https://www.google.com/search?q=${encodeURIComponent(`${f.nom} ${f.commune} téléphone`)}" target="_blank" rel="noopener">${icone("chercher", 18)}Chercher ses coordonnées</a>`);
+    if (!tel && !web && !D.demo) actions.push(`<a class="bouton" href="https://www.google.com/search?q=${encodeURIComponent(`${f.nom} ${f.commune} téléphone`)}" target="_blank" rel="noopener">${icone("chercher", 18)}Chercher ses coordonnées</a>`);
     const lieu = f.adresse
       ? `${esc(f.adresse)}${f.complement_adresse ? "<br>" + esc(f.complement_adresse) : ""}<br>${esc(f.code_postal || "")} ${esc(f.commune)}${f.position === "commune" ? "<br><small>Adresse non localisée : la carte montre seulement la commune.</small>" : f.approx ? "<br><small>Position approximative sur la carte.</small>" : ""}`
       : `${esc(f.commune)}<br><small>L'adresse n'est pas affichée. La carte montre seulement la commune.</small>`;
@@ -212,7 +212,7 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
       <div class="actions">${actions.join("")}</div><dl>${infos.join("")}</dl>
       ${certifs ? `<h2>Certifications et labels</h2>${certifs}` : ""}
       <div class="sources">${corr}<p>${origines.map(esc).join("<br>")}</p>
-      <p>SIRET ${esc(f.siret)}, <a href="https://annuaire-entreprises.data.gouv.fr/etablissement/${esc(f.siret)}" target="_blank" rel="noopener">voir la fiche officielle</a></p>
+      ${D.demo ? "" : `<p>SIRET ${esc(f.siret)}, <a href="https://annuaire-entreprises.data.gouv.fr/etablissement/${esc(f.siret)}" target="_blank" rel="noopener">voir la fiche officielle</a></p>`}
       ${pat.length ? `<p>Que faire de mes objets &amp; déchets - ADEME (${esc(pat.join(", "))})</p>` : ""}</div>`;
     $("fermer").addEventListener("click", fermer);
   }
@@ -363,7 +363,9 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
   async function charger() {
     if (window.DONNEES) return window.DONNEES;
     const lireJson = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u + " : " + r.status); return r.json(); };
-    const [annuaire, osm] = await Promise.all([lireJson("donnees/annuaire.json"), lireJson("donnees/osm.json").catch(() => ({ fiches: {} }))]);
+    // ?demo=1 : professionnels fictifs, seulement dans le dépôt (ce dossier n'est pas copié à la mise en ligne)
+    const dossier = new URLSearchParams(location.search).get("demo") ? "../demo/donnees/" : "donnees/";
+    const [annuaire, osm] = await Promise.all([lireJson(dossier + "annuaire.json"), lireJson(dossier + "osm.json").catch(() => ({ fiches: {} }))]);
     return { annuaire, osm };
   }
   function assembler({ annuaire, osm }) {
@@ -389,6 +391,10 @@ const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
     assembler(d);
     moteur = Recherche.creer(D);
     if (new URLSearchParams(location.search).get("integre")) document.body.classList.add("integre");
+    if (D.demo) {
+      document.body.insertAdjacentHTML("afterbegin", '<p class="demo">Démonstration : tous les professionnels affichés sont fictifs.</p>');
+      document.head.insertAdjacentHTML("beforeend", '<meta name="robots" content="noindex">');
+    }
     document.querySelectorAll("[data-icone]").forEach(x => { x.innerHTML = icone(x.dataset.icone, 18); });
     $("ou").insertAdjacentHTML("beforeend", D.communes.map(c => `<option value="${c.code}">${esc(c.nom)}</option>`).join(""));
     accueil();
