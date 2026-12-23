@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrôle des fiches de l'annuaire</title>
+<style>
+[hidden]{display:none!important}
+body{font:16px/1.45 Calibri,Carlito,"Segoe UI",system-ui,sans-serif;color:#23241f;background:#f7f7f3;margin:0;padding:24px}
+main{max-width:1280px;margin:auto}
+h1{font-size:26px;margin:0 0 4px} h2{font-size:20px;margin:28px 0 8px;color:#59623a}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:20px}
+label{display:grid;gap:4px;font-weight:700}
+input{font:inherit;padding:9px 12px;border:1.5px solid #8b8e83;border-radius:8px;min-width:280px}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;background:#B91E27;color:#fff;padding:0 18px;min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid #B91E27;outline-offset:2px}
+#erreur{color:#8f161e;font-weight:700}
+.tableau{overflow-x:auto;background:#fff;border:1px solid #dcddd3;border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid #ecece4}
+th{background:#f0f2e8} td small{color:#5c5f57;display:block}
+ul{padding-left:20px} a{color:#8f161e}
+@media print{form,button{display:none}}
+</style>
+</head>
+<body><main>
+<h1>Contrôle des fiches de l'annuaire</h1>
+<form id="f"><label>Mot de passe<input id="m" type="password" autocomplete="off" required></label><button>Ouvrir le rapport</button></form>
+<p id="erreur" role="alert"></p>
+<div id="r"></div>
+</main>
+<script>
+const COFFRE = "__COFFRE__";
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const octets = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+document.getElementById("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = document.getElementById("erreur");
+  err.textContent = "Ouverture…";
+  try {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(document.getElementById("m").value), "PBKDF2", false, ["deriveKey"]);
+    const cle = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: octets(COFFRE.sel), iterations: COFFRE.tours }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const clair = await crypto.subtle.decrypt({ name: "AES-GCM", iv: octets(COFFRE.iv) }, cle, octets(COFFRE.contenu));
+    afficher(JSON.parse(new TextDecoder().decode(clair)));
+    err.textContent = ""; e.target.hidden = true;
+  } catch { err.textContent = "Mot de passe incorrect."; }
+});
+function afficher(d) {
+  const groupes = new Map();
+  d.lignes.forEach(l => groupes.set(l.priorite, [...(groupes.get(l.priorite) || []), l]));
+  const lien = u => /^https?:\/\//.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">site</a>` : "";
+  document.getElementById("r").innerHTML = `<p>Contrôle du ${esc(d.date)}. Document interne : ne pas le diffuser.</p>${d.panne ? `<p><strong>${esc(d.panne)}</strong></p>` : ""}
+    <ul>${Object.entries(d.resume).map(([k, n]) => `<li>${esc(k)} : ${esc(n)}</li>`).join("")}</ul><button type="button" id="csv">Télécharger pour Excel</button>` +
+    [...groupes].map(([g, l]) => `<h2>${esc(g)} (${l.length})</h2><div class="tableau"><table><thead><tr><th>Professionnel</th><th>Commune</th><th>Constat</th><th>Que faire</th><th>Liens</th></tr></thead><tbody>${l.map(x =>
+      `<tr><td><strong>${esc(x.nom)}</strong><small>${esc(x.metiers)}</small></td><td>${esc(x.commune)}</td><td>${esc(x.constat)}</td><td>${esc(x.action)}</td><td>${esc(x.telephone)} ${lien(x.site)}
+      <a href="https://annuaire-entreprises.data.gouv.fr/etablissement/${esc(x.siret)}" target="_blank" rel="noopener noreferrer">fiche officielle</a><small>${esc(x.siret)}</small></td></tr>`).join("")}</tbody></table></div>`).join("");
+  document.getElementById("csv").addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([d.csv], { type: "text/csv" }));
+    a.download = "controle-annuaire.csv"; a.click();
+  });
+}
+</script>
+</body>
+</html>

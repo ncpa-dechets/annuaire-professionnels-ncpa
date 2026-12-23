@@ -1,3 +1,4 @@
 requests>=2.31
 pandas>=2.1
 pyproj>=3.6
+cryptography>=42

@@ -35,6 +35,7 @@ Ce fichier contient toutes les fiches : ne pas le diffuser avant l'ouverture off
 | `collecte/` | Les scripts : `collecte.py` (programme principal), `fiches.py` (règles de publication), `sources.py` (ADEME, Agence Bio, OpenStreetMap), `referentiel.py`. `localisation.py` et `naf2025.py` viennent de l'observatoire économique |
 | `site/` | La page. Réglages dans `js/config.js`, couleurs en haut de `css/style.css` |
 | `publication/exporter.py` | Assemble la page et les seules informations publiables dans `public/` |
+| `controle/` | Contrôle mensuel des fiches et rapport chiffré |
 | `demo/` | Fiches fictives pour les essais |
 | `tests/` | Les vérifications automatiques |
 
