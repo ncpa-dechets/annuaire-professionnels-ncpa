@@ -1,13 +1,13 @@
 # Mode d'emploi
 
 Tout se fait sur le site GitHub, sans rien installer. Pour modifier un fichier : l'ouvrir, cliquer sur le crayon, puis *Commit changes*.
-Les changements apparaissent à la mise à jour suivante. Pour ne pas attendre la nuit : *Actions › Collecte et rapport de couverture › Run workflow*.
+Les changements apparaissent à la mise en ligne suivante.
 
 ## Au quotidien
 
 | Demande | Que faire |
 |---|---|
-| Un professionnel veut être **retiré** | *Settings › Secrets and variables › Actions*, secret `RETRAITS` : ressaisir **tous** les SIREN (9 chiffres) déjà retirés plus le nouveau, séparés par une virgule. GitHub ne réaffiche pas un secret : garder la liste dans un endroit protégé du service. Relancer la collecte aussitôt. |
+| Un professionnel veut être **retiré** | *Settings › Secrets and variables › Actions*, secret `RETRAITS` : ressaisir **tous** les SIREN (9 chiffres) déjà retirés plus le nouveau, séparés par une virgule. GitHub ne réaffiche pas un secret : garder la liste dans un endroit protégé du service. Relancer aussitôt la mise en ligne, si la démo est en ligne. |
 | Un métier est **faux ou manquant** | Dans `referentiel/validations.csv`, ajouter une ligne `siret;metier;action;date;commentaire`, avec `ajouter` ou `retirer`. Ne pas y écrire d'information personnelle. |
 | Une **adresse** ou un nom est faux | Le professionnel corrige auprès de l'Insee (ou de l'ADEME, d'OpenStreetMap : la source est écrite sur la fiche). |
 | Une recherche ne trouve pas le bon métier | Dans `referentiel/metiers.csv`, ajouter le mot dans la colonne `synonymes`. |
@@ -31,14 +31,20 @@ Le 2 de chaque mois, un script relit toutes les fiches et prépare une liste de 
 
 Ce que le script vérifie : annonces légales (radiations, liquidations), sites internet, téléphones, doublons, certifications. Un établissement fermé dans SIRENE disparaît déjà à chaque collecte. Ce qu'il ne peut pas savoir : si le professionnel exerce vraiment, ses prestations exactes, sa disponibilité.
 
-## Mise en ligne
+## Démo en ligne
 
-1. Obtenir l'avis du délégué à la protection des données, sur la page `site/informations.html` en particulier.
-2. Compléter `contact` et `delegue` dans `site/js/config.js`. Sans eux, la mise en ligne s'arrête.
-3. Choisir l'hébergement. GitHub Pages est gratuit si le dépôt est public ; les fiches n'y sont jamais enregistrées, mais les réglages et le référentiel deviennent visibles. Avant de le rendre public, supprimer les anciennes exécutions, dont les fichiers joints contiennent des fiches et des listes internes.
-4. *Settings › Pages › Source* : choisir *GitHub Actions*.
-5. *Settings › Secrets and variables › Actions › Variables* : créer `PUBLICATION` avec la valeur `oui`. La page se met alors à jour chaque nuit. Pour tout suspendre, remplacer par `non` ; pour retirer la page en ligne, *Settings › Pages › Unpublish site*.
-6. Donner au prestataire du site le contenu de `integration/code-a-coller.html`.
+- **Une seule fois :** *Settings › Pages › Source*, choisir *GitHub Actions*.
+- **Mettre en ligne** : *Actions › Démo en ligne › Run workflow*, choisir « mettre en ligne ». Une dizaine de minutes.
+- **Retirer** : même endroit, choisir « retirer ». Une minute environ. Une page « hors ligne » remplace l'annuaire.
+- La démo ne se met jamais en ligne toute seule, et les fiches ne sont pas enregistrées dans le dépôt.
+- `site/js/config.js` : `bandeau` (message en haut de la page), `contact` (courriel, visible par tous), `delegue` (délégué à la protection des données).
+- **Intégrer au site de la collectivité** : donner au prestataire le contenu de `integration/code-a-coller.html`.
+
+Avant l'ouverture officielle :
+1. Indiquer un courriel dans `contact`, pour les demandes de correction et de retrait.
+2. Faire relire `site/informations.html` par le délégué à la protection des données.
+3. Traiter le premier rapport de contrôle.
+4. Vider `bandeau` et retirer la ligne `noindex` de `site/index.html` et `site/informations.html`, pour que Google puisse trouver la page.
 
 ## Surveiller
 

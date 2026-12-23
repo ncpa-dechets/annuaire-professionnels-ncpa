@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex"><!-- à retirer à l'ouverture officielle : la page pourra alors être trouvée par Google -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sources et données personnelles | Les pros près de chez vous</title>
 <link rel="stylesheet" href="css/style.css">
@@ -35,11 +36,11 @@
   </ul>
 
   <h2>Corriger ou retirer une fiche</h2>
-  <p>Vous êtes un professionnel cité ? Vous pouvez demander à consulter, corriger ou retirer votre fiche, ou vous opposer à son affichage, en écrivant à <span data-reglage="contact"></span>. Pour corriger l'information à sa source, adressez-vous aussi à l'organisme indiqué sur la fiche.</p>
+  <p>Vous êtes un professionnel cité ? Vous pouvez demander à consulter, corriger ou retirer votre fiche, ou vous opposer à son affichage, en vous adressant à <span data-reglage="contact"></span>. Pour corriger l'information à sa source, adressez-vous aussi à l'organisme indiqué sur la fiche.</p>
 
   <h2>Responsable et base légale</h2>
-  <p>Responsable de l'annuaire : <span data-reglage="responsable"></span>. Il s'appuie sur la mission d'intérêt public de la collectivité. Les fiches sont mises à jour régulièrement, et celles des établissements fermés sont supprimées à la mise à jour suivante.</p>
-  <p>Délégué à la protection des données : <span data-reglage="delegue"></span>. Si la réponse ne vous convient pas, vous pouvez saisir la <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener">CNIL</a>.</p>
+  <p>Responsable de l'annuaire : <span data-reglage="responsable"></span>. Il s'appuie sur la mission d'intérêt public de la collectivité. Les fiches des établissements fermés sont supprimées à la mise à jour suivante.</p>
+  <p><span data-si="delegue">Délégué à la protection des données : <span data-reglage="delegue"></span>. </span>Si la réponse ne vous convient pas, vous pouvez saisir la <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener">CNIL</a>.</p>
 
   <h2>Quand vous consultez l'annuaire</h2>
   <p>Cette page n'utilise ni cookie, ni mesure d'audience. Votre recherche et votre position, si vous l'autorisez, restent dans votre navigateur. L'hébergeur de la page et les services qui fournissent le fond de carte (OpenFreeMap, IGN) reçoivent votre adresse IP, comme pour tout site consulté.</p>
@@ -47,10 +48,11 @@
 <script src="js/config.js"></script>
 <script>
 document.querySelectorAll('a[href="index.html"]').forEach(a => { a.href += location.search; });
+document.querySelectorAll("[data-si]").forEach(x => { if (!CONFIG[x.dataset.si]) x.remove(); });
 document.querySelectorAll("[data-reglage]").forEach(x => {
   const v = CONFIG[x.dataset.reglage];
   if (v && /^\S+@\S+$/.test(v)) { const a = document.createElement("a"); a.href = "mailto:" + v; a.textContent = v; x.replaceWith(a); }
-  else x.textContent = v || "[à compléter avant la mise en ligne]";
+  else x.textContent = v || "la communauté de communes";
 });
 </script>
 </body>
