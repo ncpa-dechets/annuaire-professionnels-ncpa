@@ -30,6 +30,7 @@ class Referentiel:
         self.naf = {}
         for r in _lire("naf_metiers.csv", dossier):
             self.naf.setdefault(r["naf"], []).append((r["metier"], r["confiance"]))
+        self.sources = _lire("sources_metiers.csv", dossier)
         self.validations = _lire("validations.csv", dossier)
         self.verifier()
 
@@ -46,6 +47,8 @@ class Referentiel:
                     erreurs.append(f"code {code} : métier inconnu « {metier} »")
                 if confiance not in (SUR, A_CONFIRMER):
                     erreurs.append(f"code {code} : confiance inconnue « {confiance} »")
+        erreurs += [f"source {r['source']} : métier inconnu « {r['metier']} »" for r in self.sources
+                    if r["metier"] not in self.metiers]
         for v in self.validations:
             if v["metier"] not in self.metiers or v["action"] not in ("ajouter", "retirer"):
                 erreurs.append(f"validation {v['siret']} : métier ou action inconnus")

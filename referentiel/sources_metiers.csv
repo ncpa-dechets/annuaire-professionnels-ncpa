@@ -1,0 +1,32 @@
+source;valeur;metier
+rge;Fenêtres, volets, portes donnant sur l'extérieur;menuisier
+rge;Fenêtres de toit;menuisier
+rge;Isolation par l'intérieur des murs ou rampants de toitures ou plafonds;isolation
+rge;Isolation des combles perdus;isolation
+rge;Isolation des murs par l'extérieur;isolation
+rge;Isolation des toitures terrasses ou des toitures par l'extérieur;isolation
+rge;Isolation des planchers bas;isolation
+rge;Pompe à chaleur : chauffage;pompe_a_chaleur
+rge;Chauffe-Eau Thermodynamique;pompe_a_chaleur
+rge;Chaudière condensation ou micro-cogénération gaz ou fioul;chauffagiste
+rge;Radiateurs électriques, dont régulation.;chauffagiste
+rge;Ventilation mécanique;ventilation
+rge;Panneaux solaires photovoltaïques;photovoltaique
+rge;Poêle ou insert bois;chauffage_bois
+rge;Chaudière bois;chauffage_bois
+reparer;petit_electromenager;reparation_electromenager
+reparer;gros_electromenager_hors_refrigerant;reparation_electromenager
+reparer;gros_electromenager_refrigerant;reparation_electromenager
+reparer;materiel_informatique;reparation_informatique
+reparer;smartphone_tablette_et_console;reparation_telephone
+reparer;vetement;couturier
+reparer;chaussures;cordonnier
+reparer;meuble;reparation_meubles
+reparer;sieges_elements_d_ameublement;reparation_meubles
+reparer;bijou_et_montre;reparation_montres
+reparer;velo;velo
+reparer;outil_de_bricolage_et_jardinage;reparation_outillage
+acheter;*;occasion
+louer;*;location_materiel
+type;recyclerie;ressourcerie
+type;depot_vente;occasion

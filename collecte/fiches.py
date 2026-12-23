@@ -76,27 +76,38 @@ def adresse_publiable(ei, metiers, enseigne, ref):
     return niveaux == {"oui"} or bool(enseigne)
 
 
-def creer_fiche(e, ref, communes):
-    """(fiche, à_confirmer). fiche vaut None si aucun métier n'est sûr."""
-    ul, p, a = e.get("uniteLegale") or {}, periode_courante(e), e.get("adresseEtablissement") or {}
-    siret, ei = v(e.get("siret")), v(ul.get("categorieJuridiqueUniteLegale")) == EI
-    enseigne = v(p.get("enseigne1Etablissement")) or v(p.get("denominationUsuelleEtablissement"))
+def noms(e):
+    """Tous les noms connus d'un établissement ; le premier est celui qui est affiché."""
+    ul, p = e.get("uniteLegale") or {}, periode_courante(e)
     personne = " ".join(filter(None, [v(ul.get("prenomUsuelUniteLegale") or ul.get("prenom1UniteLegale")),
                                       v(ul.get("nomUsageUniteLegale")) or v(ul.get("nomUniteLegale"))]))
-    nom = enseigne or v(ul.get("denominationUsuelle1UniteLegale")) or v(ul.get("denominationUniteLegale")) or personne
+    return list(dict.fromkeys(filter(None, [
+        v(p.get("enseigne1Etablissement")), v(p.get("denominationUsuelleEtablissement")),
+        v(ul.get("denominationUsuelle1UniteLegale")), v(ul.get("denominationUniteLegale")), personne])))
+
+
+def metiers_sirene(e, ref):
+    """{métier: {confiance, source}} d'après SIRENE et les décisions du service."""
     metiers = {m: {"confiance": c, "source": "SIRENE"}
-               for m, c in ref.metiers_naf(p, e.get("periodesEtablissement") or []).items()}
-    ref.appliquer_validations(siret, metiers)
+               for m, c in ref.metiers_naf(periode_courante(e), e.get("periodesEtablissement") or []).items()}
+    return ref.appliquer_validations(v(e.get("siret")), metiers)
+
+
+def creer_fiche(e, metiers, ref, communes):
+    """Fiche publiable, ou None si aucun métier n'est sûr. metiers : {métier: {confiance, source}}."""
+    ul, p, a = e.get("uniteLegale") or {}, periode_courante(e), e.get("adresseEtablissement") or {}
     surs = {m: x["source"] for m, x in metiers.items() if x["confiance"] == "sur"}
-    a_confirmer = [m for m in metiers if m not in surs]
-    code = v(a.get("codeCommuneEtablissement"))
+    nom, code = (noms(e) or [""])[0], v(a.get("codeCommuneEtablissement"))
     if not surs or not nom:
-        return None, a_confirmer
-    fiche = {"siret": siret, "nom": casse(nom) if nom.isupper() else nom, "metiers": surs, "commune": communes.get(code, ""), "code_commune": code,
-             "ei": ei, "position": "commune", "sources": {"identite": "SIRENE"}}
+        return None
+    ei = v(ul.get("categorieJuridiqueUniteLegale")) == EI
+    enseigne = v(p.get("enseigne1Etablissement")) or v(p.get("denominationUsuelleEtablissement"))
+    fiche = {"siret": v(e.get("siret")), "nom": casse(nom) if nom.isupper() else nom, "metiers": surs,
+             "commune": communes.get(code, ""), "code_commune": code, "ei": ei, "position": "commune",
+             "sources": {"identite": "SIRENE"}}
     if adresse_publiable(ei, surs, enseigne, ref):
         fiche.update(position="adresse", adresse=adresse_lisible(a), code_postal=v(a.get("codePostalEtablissement")),
                      complement_adresse=v(a.get("complementAdresseEtablissement")),
                      _x=v(a.get("coordonneeLambertAbscisseEtablissement")),
                      _y=v(a.get("coordonneeLambertOrdonneeEtablissement")))
-    return fiche, a_confirmer
+    return fiche

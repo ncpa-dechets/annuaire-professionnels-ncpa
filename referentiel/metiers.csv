@@ -72,3 +72,5 @@ parfumerie;Parfumerie, cosmétiques;commerces;parfum|maquillage;oui
 sport_loisirs;Articles de sport et jouets;commerces;sport|jouets|jeux;oui
 multimedia;Informatique et téléphonie (vente);commerces;ordinateur|téléphone;oui
 tabac;Tabac;commerces;cigarettes|bureau de tabac;oui
+reparation_outillage;Réparation d'outillage de jardin et de bricolage;reparation|jardin;tondeuse|motoculture|tronçonneuse|outil|perceuse;enseigne
+chauffage_bois;Poêles et chauffage au bois;energie;poêle à bois|insert|granulés|pellets|cheminée;non

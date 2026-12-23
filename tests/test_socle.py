@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """python -m unittest discover tests      (aucun accès réseau, établissements fictifs)"""
+import datetime
 import json
 import sys
 import unittest
@@ -8,9 +9,8 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "collecte"))
 import collecte
-import mesure_sources as ms
-import pandas as pd
-from fiches import creer_fiche, motif_exclusion
+import sources
+from fiches import creer_fiche, metiers_sirene, motif_exclusion
 from referentiel import A_CONFIRMER, SUR, Referentiel
 
 REF = Referentiel()
@@ -35,7 +35,17 @@ def etab(naf, cj="1000", enseigne=None, diff="O", diff_ul="O", nom="NAFRev2", pa
 
 
 def fiche(*a, **k):
-    return creer_fiche(etab(*a, **k), REF, COMMUNES)[0]
+    e = etab(*a, **k)
+    return creer_fiche(e, metiers_sirene(e, REF), REF, COMMUNES)
+
+
+def a_confirmer(naf):
+    return [m for m, x in metiers_sirene(etab(naf), REF).items() if x["confiance"] != "sur"]
+
+
+def construire(*etabs, plus=None):
+    gardes, refuses, _ = collecte.trier(etabs)
+    return collecte.construire(gardes, REF, COMMUNES, plus)
 
 
 class Protection(unittest.TestCase):
@@ -65,7 +75,7 @@ class Protection(unittest.TestCase):
         self.assertEqual(fiche("43.21A", cj="5499")["position"], "adresse")
 
     def test_domicile_jamais_transmis_a_un_service(self):
-        fiches, _, _ = collecte.construire([etab("43.21A"), etab("47.22Z", siret="22222222200022")], REF, COMMUNES)
+        fiches, _ = construire(etab("43.21A"), etab("47.22Z", siret="22222222200022"))
         vus = []
 
         def faux(df, gj, dossier):
@@ -83,14 +93,12 @@ class Metiers(unittest.TestCase):
         self.assertEqual(set(REF.metiers["terrassier"]["categories"]), {"jardin", "habitat"})
 
     def test_pas_de_prestation_deduite(self):
-        f, a_confirmer = creer_fiche(etab("43.21A"), REF, COMMUNES)
-        self.assertEqual(list(f["metiers"]), ["electricien"])
-        self.assertEqual(a_confirmer, ["photovoltaique"])
+        self.assertEqual(list(fiche("43.21A")["metiers"]), ["electricien"])
+        self.assertEqual(a_confirmer("43.21A"), ["photovoltaique"])
 
     def test_metier_incertain_non_publie(self):
-        f, a_confirmer = creer_fiche(etab("96.09Z"), REF, COMMUNES)
-        self.assertIsNone(f)
-        self.assertIn("toiletteur", a_confirmer)
+        self.assertIsNone(fiche("96.09Z"))
+        self.assertIn("toiletteur", a_confirmer("96.09Z"))
 
     def test_naf2025(self):
         def m(code, passe=None):
@@ -111,16 +119,83 @@ class Metiers(unittest.TestCase):
         self.assertEqual({c for m in REF.metiers.values() for c in m["categories"]}, set(REF.categories))
 
 
-class Mesure(unittest.TestCase):
-    def test_filtre_commune(self):
-        ter = ms.Territoire(GJ)
-        lignes = [{"Code postal": "14390", "Commune": "CABOURG", "SIRET": "11111111100011"},
-                  {"Code postal": "14390", "Commune": "Varaville", "SIRET": "22222222200022"}]
-        r = ms.mesurer_lignes(lignes, list(lignes[0]), ter, {"11111111100011"})
-        self.assertEqual((r["lignes"], r["siret_distincts"], r["deja_dans_annuaire"]), (1, 1, 1))
+JOUR = datetime.date(2026, 12, 22)
+RGE = {"siret": "11111111100011", "nom_entreprise": "SOCIETE FICTIVE", "adresse": "12 rue de la Mer", "commune": "CABOURG", "email": "x@exemple.fr",
+       "domaine": "Panneaux solaires photovoltaïques", "organisme": "qualitenr", "nom_qualification": "QualiPV",
+       "lien_date_fin": "2027-06-30", "telephone": "+33 2 31 00 00 00", "site_internet": "www.exemple.fr"}
 
-    def test_colonnes_inconnues(self):
-        self.assertIn("erreur", ms.mesurer_lignes([], ["a", "b"], ms.Territoire(GJ), set()))
+
+def index(*etabs):
+    gardes, refuses, _ = collecte.trier(etabs)
+    return sources.Index(gardes, refuses, COMMUNES)
+
+
+class Sources(unittest.TestCase):
+    def rge(self, idx, **k):
+        x = sources.interpreter_rge({**RGE, **k}, REF, JOUR)
+        return sources.rapprocher([x] if x else [], idx)
+
+    def test_certification_confirme_un_metier(self):
+        e = etab("43.21A", cj="5499")
+        plus, _, _ = self.rge(index(e))
+        f = construire(e, plus=plus)[0][0]
+        self.assertEqual(f["metiers"], {"electricien": "SIRENE", "photovoltaique": "ADEME, RGE"})
+        self.assertEqual(f["contacts"]["telephone"]["valeur"], "02 31 00 00 00")
+        self.assertEqual(f["certifications"][0]["fin"], "2027-06-30")
+        self.assertNotIn("x@exemple.fr", json.dumps(f))
+
+    def test_qualification_expiree(self):
+        for fin in ("2026-12-21", "", None):
+            self.assertEqual(self.rge(index(etab("43.21A", cj="5499")), lien_date_fin=fin)[0], {})
+
+    def test_diffusion_partielle_ne_revient_pas(self):
+        plus, a_verifier, bilan = self.rge(index(etab("43.21A", diff="P")))
+        self.assertEqual((plus, a_verifier), ({}, []))
+
+    def test_rapprochement_par_nom_et_adresse(self):
+        e = etab("43.21A", cj="5499")
+        self.assertEqual(list(self.rge(index(e), siret="", adresse="12 RUE DE LA MER")[0]), ["11111111100011"])
+        plus, a_verifier, _ = self.rge(index(e), siret="", adresse="3 avenue Fictive")
+        self.assertEqual((plus, len(a_verifier)), ({}, 1))                       # même nom, autre rue : à vérifier
+        jumeau = etab("43.21A", cj="5499", siret="33333333300033")
+        self.assertEqual(self.rge(index(e, jumeau), siret="")[0], {})            # deux candidats : jamais fusionné
+
+    def test_economie_circulaire(self):
+        base = {"siret": "", "nom": "X", "type_dacteur": "artisan", "reparer": "velo|jouet", "qualites_et_labels": "reparacteur"}
+        x = sources.interpreter_circulaire(base, REF)
+        self.assertEqual(x["metiers"], {"velo"})
+        self.assertEqual(x["certifications"][0]["type"], "Répar'Acteurs")
+        self.assertIsNone(sources.interpreter_circulaire({**base, "type_dacteur": "pav_public"}, REF))
+        self.assertIsNone(sources.interpreter_circulaire({**base, "reparer": "", "type_de_services": "structure_de_collecte"}, REF))
+
+    def test_adresse_protegee_malgre_une_source(self):
+        e = etab("95.29Z", enseigne="CYCLES FICTIFS")
+        f = construire(e, plus={"11111111100011": {"metiers": {"velo": "ADEME, économie circulaire", "electricien": "ADEME, RGE"}}})[0][0]
+        self.assertEqual(f["position"], "commune")
+
+    def test_nettoyage(self):
+        self.assertEqual(sources.telephone("0033231000000"), "02 31 00 00 00")
+        self.assertEqual(sources.telephone("12"), "")
+        self.assertEqual(sources.site("exemple.fr"), "https://exemple.fr")
+        for mauvais in ("javascript:alert(1)", "http://a b.fr", "contact@exemple.fr", ""):
+            self.assertEqual(sources.site(mauvais), "")
+
+    def test_osm(self):
+        f = [{"siret": "1", "nom": "Boucherie Fictive", "position": "adresse", "lat": 49.28, "lon": -0.12},
+             {"siret": "2", "nom": "Camille Exemple", "position": "commune", "lat": 49.28, "lon": -0.12}]
+        el = [{"type": "node", "id": 1, "lat": 49.2801, "lon": -0.12, "tags": {"name": "Boucherie Fictive", "opening_hours": "Tu-Sa 08:00-19:00"}},
+              {"type": "node", "id": 2, "lat": 49.28, "lon": -0.12, "tags": {"name": "Camille Exemple", "phone": "0231000000"}}]
+        with mock.patch.object(sources, "interroger_osm", lambda q: el):
+            res, bilan = sources.completer_osm(f, GJ)
+        self.assertEqual(res, {"1": {"horaires": "Tu-Sa 08:00-19:00", "osm": "node/1"}})
+
+    def test_controle_final(self):
+        f = construire(etab("43.21A"))[0]
+        collecte.controler([{k: x for k, x in f[0].items()}], REF, set())
+        with self.assertRaises(SystemExit):
+            collecte.controler([{**f[0], "adresse": "12 Rue de la Mer"}], REF, set())
+        with self.assertRaises(SystemExit):
+            collecte.controler(f, REF, {"11111111100011"})
 
 
 if __name__ == "__main__":
