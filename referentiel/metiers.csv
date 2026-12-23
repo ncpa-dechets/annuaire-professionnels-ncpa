@@ -19,7 +19,7 @@ ventilation;Ventilation;energie;VMC|aération|humidité;non
 terrassier;Terrassier;jardin|habitat;terrassement|tranchée|pelleteuse|assainissement|allée;non
 paysagiste;Paysagiste, jardinier;jardin;jardin|jardinage|tonte|pelouse|haie|taille|clôture|entretien d'espaces verts;non
 elagueur;Élagueur;jardin;élagage|abattage|arbre|souche;non
-reparation_electromenager;Réparation d'électroménager;reparation;lave-linge|lave-vaisselle|four|réfrigérateur|bonus réparation;enseigne
+reparation_electromenager;Réparation d'électroménager;reparation;lave-linge|machine à laver|lave-vaisselle|four|réfrigérateur|bonus réparation;enseigne
 reparation_informatique;Dépannage informatique;reparation;ordinateur|PC|imprimante|virus|réparation informatique;enseigne
 reparation_telephone;Réparation de téléphones;reparation;smartphone|écran cassé|téléphonie|portable;enseigne
 couturier;Couture, retouches;reparation;retoucherie|ourlet|fermeture éclair|vêtement;enseigne

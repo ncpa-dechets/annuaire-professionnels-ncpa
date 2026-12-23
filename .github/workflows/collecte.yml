@@ -23,6 +23,17 @@ jobs:
         run: python collecte/collecte.py
       - name: Afficher le rapport (comptages seulement)
         run: cat data/rapport.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Préparer la page et l'essayer (comptages seulement)
+        run: |
+          python publication/exporter.py --fichier-unique
+          npm install --no-save --silent playwright-core@1.49.1
+          node tests/navigateur.js
+      - name: Mettre à disposition la page d'essai
+        uses: actions/upload-artifact@v4      # visible des seuls membres tant que le dépôt est privé
+        with:
+          name: page-d-essai
+          path: essai.html
+          retention-days: 14
       - name: Mettre à disposition les fiches et les listes à vérifier
         uses: actions/upload-artifact@v4      # visible des seuls membres tant que le dépôt est privé
         with:

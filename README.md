@@ -3,13 +3,20 @@
 Annuaire cartographique destiné aux habitants des 38 communes de Normandie-Cabourg-Pays d'Auge.
 Projet indépendant, prévu pour être intégré au site de la collectivité.
 
-**État : étape 2, l'enrichissement des fiches.** Il n'y a pas encore de page à consulter.
+**État : étape 3, l'interface.** La page s'essaie sur son poste ; elle n'est pas encore en ligne.
 
 ## Première mise en route
 
 1. *Settings › Secrets and variables › Actions › New repository secret* : nom `INSEE_API_KEY`, valeur : la clé du portail API de l'Insee.
 2. *Actions › Collecte et rapport de couverture › Run workflow*.
 3. Le rapport s'affiche en bas de la page de l'exécution. Il ne contient que des comptages.
+
+## Essayer la page
+
+1. *Actions › Collecte et rapport de couverture*, ouvrir la dernière exécution réussie.
+2. En bas, télécharger *page-d-essai*, ouvrir le fichier zip, puis double-cliquer sur `essai.html`.
+
+Ce fichier contient toutes les fiches : ne pas le diffuser avant l'ouverture officielle.
 
 ## Les fichiers
 
@@ -21,6 +28,9 @@ Projet indépendant, prévu pour être intégré au site de la collectivité.
 | `referentiel/sources_metiers.csv` | Le lien entre les certifications ou services de l'ADEME et les métiers |
 | `referentiel/validations.csv` | Vos décisions : `ajouter` ou `retirer` un métier pour un SIRET |
 | `collecte/` | Les scripts : `collecte.py` (programme principal), `fiches.py` (règles de publication), `sources.py` (ADEME, Agence Bio, OpenStreetMap), `referentiel.py`. `localisation.py` et `naf2025.py` viennent de l'observatoire économique |
+| `site/` | La page. Réglages dans `js/config.js`, couleurs en haut de `css/style.css` |
+| `publication/exporter.py` | Assemble la page et les seules informations publiables dans `public/` |
+| `demo/` | Fiches fictives pour les essais |
 | `tests/` | Les vérifications automatiques |
 
 Les tableaux de `referentiel/` s'ouvrent dans Excel. Une faute de frappe (métier ou catégorie inconnus) arrête la collecte avec un message clair.
@@ -55,4 +65,14 @@ Ces listes sont réservées aux membres du dépôt : retirer cet envoi du fichie
 ```
 pip install -r requirements.txt
 python -m unittest discover tests
+node --test tests/recherche.test.js
+python demo/generer.py
+python publication/exporter.py --data demo/data --fichier-unique
 ```
+
+La dernière ligne crée `essai.html`, avec des fiches fictives.
+
+## Adresses utiles de la page
+
+- `#cat=habitat`, `#cat=habitat&metier=plombier`, `#metier=plombier&ou=14225` : liens directs vers un domaine, un métier, une commune (code Insee).
+- `?integre=1` : masque le titre, pour l'affichage dans une page du site.

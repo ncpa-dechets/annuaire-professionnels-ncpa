@@ -46,7 +46,25 @@ def communes_epci():
     gj = r.json()
     if len(gj.get("features") or []) != NB_COMMUNES:
         raise SystemExit(f"{len(gj.get('features') or [])} communes reçues au lieu de {NB_COMMUNES}.")
+    for f in gj["features"]:                    # l'API ne donne pas le centre quand on demande les contours
+        f["properties"].setdefault("centre", centre(f["geometry"]))
     return gj
+
+
+def centre(geometrie):
+    """Centre de gravité du plus grand polygone de la commune."""
+    polygones = [geometrie["coordinates"]] if geometrie["type"] == "Polygon" else geometrie["coordinates"]
+    meilleur = None
+    for tour in (p[0] for p in polygones):
+        x0, y0 = tour[0]                        # calcul autour du premier point, pour rester précis
+        a = cx = cy = 0
+        for (x1, y1), (x2, y2) in zip(tour, tour[1:]):
+            x1, y1, x2, y2 = x1 - x0, y1 - y0, x2 - x0, y2 - y0
+            k = x1 * y2 - x2 * y1
+            a, cx, cy = a + k, cx + (x1 + x2) * k, cy + (y1 + y2) * k
+        if a and (meilleur is None or abs(a) > meilleur[0]):
+            meilleur = (abs(a), x0 + cx / (3 * a), y0 + cy / (3 * a))
+    return {"type": "Point", "coordinates": [round(meilleur[1], 5), round(meilleur[2], 5)]}
 
 
 class Sirene:
@@ -160,9 +178,7 @@ def placer(fiches, gj):
         f.pop("_y", None)
         if "lat" not in f:
             f["position"] = "commune"          # le centre n'est jamais présenté comme une adresse
-            c = centres.get(f["code_commune"])
-            if c:
-                f["lon"], f["lat"] = (round(x, 4) for x in c["coordinates"])
+            f["lon"], f["lat"] = (round(x, 4) for x in centres[f["code_commune"]]["coordinates"])
 
 
 def rapport(fiches, a_verifier, exclus, ref, jour, bilan=None):

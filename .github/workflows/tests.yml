@@ -17,3 +17,10 @@ jobs:
           cache-dependency-path: requirements.txt
       - run: pip install -r requirements.txt
       - run: python -m unittest discover tests
+      - run: node --test tests/recherche.test.js
+      - name: Essayer la page dans un navigateur, avec des fiches fictives
+        run: |
+          python demo/generer.py
+          python publication/exporter.py --data demo/data --fichier-unique
+          npm install --no-save --silent playwright-core@1.49.1
+          node tests/navigateur.js
